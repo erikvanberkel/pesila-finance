@@ -93,16 +93,17 @@ export function getTransactionColumns(options: {
       },
     },
     {
-      accessorKey: 'description',
-      header: () => <SortableHeader field="description" label="Description" />,
+      accessorKey: 'merchant',
+      header: () => <SortableHeader field="description" label="Merchant" />,
       cell: ({ row }) => {
-        const description = row.getValue<string>('description')
+        const merchant = row.getValue<string>('merchant')
+        const description = row.original.description
         return (
           <span
             className="block max-w-[200px] truncate text-sm font-medium"
-            title={description}
+            title={merchant || description}
           >
-            {description}
+            {merchant || description}
           </span>
         )
       },

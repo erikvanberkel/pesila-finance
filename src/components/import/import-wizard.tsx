@@ -16,6 +16,8 @@ import type { ImportStep } from '@/stores/import-store'
 import { mapRowToTransaction } from '@/services/csv-parser'
 import { detectDuplicates } from '@/services/duplicate-detector'
 import { bulkCreateTransactions } from '@/services/transaction-service'
+import { applyRulesToTransactions } from '@/services/categorization-engine'
+import { db } from '@/db'
 import { useAccounts } from '@/hooks/use-accounts'
 import { CsvUploadZone } from './csv-upload-zone'
 import { ImportProfileSelector } from './import-profile-selector'
@@ -231,12 +233,24 @@ export function ImportWizard() {
       }))
 
       const importedCount = await bulkCreateTransactions(transactionData)
+
+      // Auto-categorize imported transactions
+      const importedIds = await db.transactions
+        .where('importId')
+        .equals(importId)
+        .primaryKeys()
+      const { categorized } = await applyRulesToTransactions(importedIds as string[])
+
       const duplicateCount = excludedIndices.size
       const errorCount = rawRows.length - parsedTransactions.length
 
       setImportResults(importedCount, duplicateCount, errorCount)
       setStep('import')
-      toast.success(`Successfully imported ${importedCount} transactions`)
+
+      const msg = categorized > 0
+        ? `Successfully imported ${importedCount} transactions (${categorized} auto-categorized)`
+        : `Successfully imported ${importedCount} transactions`
+      toast.success(msg)
     } catch (err) {
       toast.error(
         err instanceof Error ? err.message : 'Failed to import transactions'

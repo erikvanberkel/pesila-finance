@@ -27,8 +27,11 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { getTransactionColumns } from './transaction-columns'
 import { TransactionForm } from './transaction-form'
 import { TransactionDetailSheet } from './transaction-detail-sheet'
+import { BulkActionsBar } from './bulk-actions-bar'
+import { CategoryQuickSelect } from './category-quick-select'
 import { useFilterStore } from '@/stores/filter-store'
-import { deleteTransaction } from '@/services/transaction-service'
+import { deleteTransaction, deleteTransactions } from '@/services/transaction-service'
+import { updateTransaction } from '@/services/transaction-service'
 import { db } from '@/db'
 import type { Transaction } from '@/types'
 import { toast } from 'sonner'
@@ -55,6 +58,8 @@ export function TransactionTable({
   const [editOpen, setEditOpen] = useState(false)
   const [detailTransaction, setDetailTransaction] = useState<Transaction | null>(null)
   const [detailOpen, setDetailOpen] = useState(false)
+  const [quickSelectOpen, setQuickSelectOpen] = useState(false)
+  const [rowSelection, setRowSelection] = useState<Record<string, boolean>>({})
 
   const handleEdit = useCallback((txn: Transaction) => {
     setEditTransaction(txn)
@@ -75,6 +80,34 @@ export function TransactionTable({
     setDetailOpen(true)
   }, [])
 
+  const selectedRows = Object.keys(rowSelection).filter((k) => rowSelection[k])
+  const selectedCount = selectedRows.length
+
+  const handleBulkCategorize = useCallback(async (categoryId: string) => {
+    try {
+      const ids = selectedRows.map((idx) => transactions[Number(idx)]?.id).filter(Boolean)
+      for (const id of ids) {
+        await updateTransaction(id, { categoryId: categoryId || null })
+      }
+      toast.success(`Categorized ${ids.length} transaction${ids.length !== 1 ? 's' : ''}`)
+      setRowSelection({})
+      setQuickSelectOpen(false)
+    } catch {
+      toast.error('Failed to categorize transactions')
+    }
+  }, [selectedRows, transactions])
+
+  const handleBulkDelete = useCallback(async () => {
+    try {
+      const ids = selectedRows.map((idx) => transactions[Number(idx)]?.id).filter(Boolean)
+      await deleteTransactions(ids)
+      toast.success(`Deleted ${ids.length} transaction${ids.length !== 1 ? 's' : ''}`)
+      setRowSelection({})
+    } catch {
+      toast.error('Failed to delete transactions')
+    }
+  }, [selectedRows, transactions])
+
   const columns = useMemo(
     () =>
       getTransactionColumns({
@@ -93,8 +126,11 @@ export function TransactionTable({
     getFilteredRowModel: getFilteredRowModel(),
     manualPagination: true,
     pageCount: Math.ceil(total / pageSize),
+    enableRowSelection: true,
+    onRowSelectionChange: setRowSelection,
     state: {
       pagination: { pageIndex: page, pageSize },
+      rowSelection,
     },
   })
 
@@ -269,6 +305,20 @@ export function TransactionTable({
           if (!open) setDetailTransaction(null)
         }}
         onEdit={handleEdit}
+      />
+
+      {/* Bulk actions */}
+      <BulkActionsBar
+        selectedCount={selectedCount}
+        onCategorize={() => setQuickSelectOpen(true)}
+        onDelete={handleBulkDelete}
+      />
+
+      {/* Category quick select for bulk categorize */}
+      <CategoryQuickSelect
+        open={quickSelectOpen}
+        onOpenChange={setQuickSelectOpen}
+        onSelect={handleBulkCategorize}
       />
     </div>
   )
