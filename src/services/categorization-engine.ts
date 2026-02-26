@@ -49,12 +49,8 @@ export function findMatchingRule(
 export async function applyRulesToTransactions(
   transactionIds?: string[]
 ): Promise<{ categorized: number; total: number }> {
-  const rules = await db.rules
-    .where('isEnabled')
-    .equals(1)
-    .sortBy('priority')
-
-  const enabledRules = rules.filter((r) => r.isEnabled)
+  const allRules = await db.rules.orderBy('priority').toArray()
+  const enabledRules = allRules.filter((r) => r.isEnabled)
 
   if (enabledRules.length === 0) {
     return { categorized: 0, total: 0 }

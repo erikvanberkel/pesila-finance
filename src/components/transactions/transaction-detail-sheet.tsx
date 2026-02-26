@@ -55,10 +55,17 @@ export function TransactionDetailSheet({
   const categories = useLiveQuery(() => db.categories.toArray()) ?? []
   const categoryMap = new Map(categories.map((c) => [c.id, c]))
 
+  const accounts = useLiveQuery(() => db.accounts.toArray()) ?? []
+  const accountMap = new Map(accounts.map((a) => [a.id, a]))
+
   if (!transaction) return null
 
   const category = transaction.categoryId
     ? categoryMap.get(transaction.categoryId)
+    : null
+
+  const account = transaction.accountId
+    ? accountMap.get(transaction.accountId)
     : null
 
   const isIncome = transaction.type === TransactionType.INCOME
@@ -124,10 +131,6 @@ export function TransactionDetailSheet({
 
             {/* Details grid */}
             <div className="space-y-3">
-              {transaction.merchant && (
-                <DetailRow label="Merchant">{transaction.merchant}</DetailRow>
-              )}
-
               <DetailRow label="Date">
                 {formatDate(
                   transaction.date instanceof Date
@@ -135,6 +138,10 @@ export function TransactionDetailSheet({
                     : new Date(transaction.date)
                 )}
               </DetailRow>
+
+              {transaction.merchant && (
+                <DetailRow label="Merchant">{transaction.merchant}</DetailRow>
+              )}
 
               <DetailRow label="Type">
                 <Badge variant={typeVariantMap[transaction.type]}>
@@ -158,10 +165,72 @@ export function TransactionDetailSheet({
                 )}
               </DetailRow>
 
-              {transaction.notes && (
-                <DetailRow label="Notes">{transaction.notes}</DetailRow>
+              {account && (
+                <DetailRow label="Account">
+                  <span>{account.name}</span>
+                  {account.institution && (
+                    <span className="text-muted-foreground"> ({account.institution})</span>
+                  )}
+                </DetailRow>
               )}
+
+              {transaction.tags.length > 0 && (
+                <DetailRow label="Tags">
+                  <div className="flex flex-wrap justify-end gap-1">
+                    {transaction.tags.map((tag) => (
+                      <Badge key={tag} variant="outline" className="text-xs">
+                        {tag}
+                      </Badge>
+                    ))}
+                  </div>
+                </DetailRow>
+              )}
+
+              <DetailRow label="Notes">
+                {transaction.notes || <span className="text-muted-foreground">—</span>}
+              </DetailRow>
             </div>
+
+            {/* Split parts */}
+            {transaction.splitParts.length > 0 && (
+              <>
+                <Separator />
+                <div className="space-y-3">
+                  <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                    Split Details
+                  </p>
+                  {transaction.splitParts.map((part, i) => {
+                    const splitCat = categoryMap.get(part.categoryId)
+                    return (
+                      <div key={i} className="flex items-center justify-between gap-2 text-sm">
+                        <div className="flex items-center gap-2 min-w-0">
+                          {splitCat ? (
+                            <Badge
+                              variant="secondary"
+                              className="shrink-0"
+                              style={{
+                                backgroundColor: `${splitCat.color}20`,
+                                color: splitCat.color,
+                              }}
+                            >
+                              {splitCat.name}
+                            </Badge>
+                          ) : (
+                            <span className="text-muted-foreground">Uncategorized</span>
+                          )}
+                          {part.note && (
+                            <span className="truncate text-muted-foreground">{part.note}</span>
+                          )}
+                        </div>
+                        <span className="shrink-0 font-medium tabular-nums">
+                          {formatCurrency(part.amount)}
+                        </span>
+                      </div>
+                    )
+                  })}
+                </div>
+              </>
+            )}
 
             {/* Import info */}
             {!transaction.isManual && (
