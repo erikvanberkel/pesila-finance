@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback } from 'react'
+import { useState, useMemo, useCallback, lazy, Suspense } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { subMonths } from 'date-fns'
 import { useUIStore } from '@/stores/ui-store'
@@ -9,15 +9,37 @@ import { useCategories } from '@/hooks/use-categories'
 import { type Granularity, generatePeriodBuckets } from '@/lib/date-utils'
 import type { Category } from '@/types'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Skeleton } from '@/components/ui/skeleton'
 import { ChartDateRangePicker } from '@/components/charts/chart-date-range-picker'
 import { ChartGranularityToggle } from '@/components/charts/chart-granularity-toggle'
-import { SpendingOverTimeChart } from '@/components/charts/spending-over-time-chart'
-import { CategoryPieChart } from '@/components/charts/category-pie-chart'
-import { CategoryTrendChart } from '@/components/charts/category-trend-chart'
-import { IncomeVsExpenseChart } from '@/components/charts/income-vs-expense-chart'
 import { StatsGrid } from '@/components/dashboard/stats-grid'
 import { RecentTransactions } from '@/components/dashboard/recent-transactions'
 import { TopCategoriesList } from '@/components/dashboard/top-categories-list'
+
+const SpendingOverTimeChart = lazy(() =>
+  import('@/components/charts/spending-over-time-chart').then((m) => ({
+    default: m.SpendingOverTimeChart,
+  })),
+)
+const CategoryPieChart = lazy(() =>
+  import('@/components/charts/category-pie-chart').then((m) => ({
+    default: m.CategoryPieChart,
+  })),
+)
+const CategoryTrendChart = lazy(() =>
+  import('@/components/charts/category-trend-chart').then((m) => ({
+    default: m.CategoryTrendChart,
+  })),
+)
+const IncomeVsExpenseChart = lazy(() =>
+  import('@/components/charts/income-vs-expense-chart').then((m) => ({
+    default: m.IncomeVsExpenseChart,
+  })),
+)
+
+function ChartSkeleton() {
+  return <Skeleton className="h-[350px] w-full rounded-md" />
+}
 
 export function DashboardPage() {
   const navigate = useNavigate()
@@ -116,10 +138,12 @@ export function DashboardPage() {
           <CardTitle>Spending Over Time</CardTitle>
         </CardHeader>
         <CardContent>
-          <SpendingOverTimeChart
-            data={spendingOverTime}
-            onBarClick={handlePeriodDrillDown}
-          />
+          <Suspense fallback={<ChartSkeleton />}>
+            <SpendingOverTimeChart
+              data={spendingOverTime}
+              onBarClick={handlePeriodDrillDown}
+            />
+          </Suspense>
         </CardContent>
       </Card>
 
@@ -130,10 +154,12 @@ export function DashboardPage() {
             <CardTitle>Category Breakdown</CardTitle>
           </CardHeader>
           <CardContent>
-            <CategoryPieChart
-              data={categoryBreakdown}
-              onSliceClick={handleCategoryDrillDown}
-            />
+            <Suspense fallback={<ChartSkeleton />}>
+              <CategoryPieChart
+                data={categoryBreakdown}
+                onSliceClick={handleCategoryDrillDown}
+              />
+            </Suspense>
           </CardContent>
         </Card>
         <Card>
@@ -141,10 +167,12 @@ export function DashboardPage() {
             <CardTitle>Income vs Expenses</CardTitle>
           </CardHeader>
           <CardContent>
-            <IncomeVsExpenseChart
-              data={incomeVsExpense}
-              onBarClick={handlePeriodDrillDown}
-            />
+            <Suspense fallback={<ChartSkeleton />}>
+              <IncomeVsExpenseChart
+                data={incomeVsExpense}
+                onBarClick={handlePeriodDrillDown}
+              />
+            </Suspense>
           </CardContent>
         </Card>
       </div>
@@ -155,10 +183,12 @@ export function DashboardPage() {
           <CardTitle>Category Trends</CardTitle>
         </CardHeader>
         <CardContent>
-          <CategoryTrendChart
-            data={categoryTrends.data}
-            categories={categoryTrends.categories}
-          />
+          <Suspense fallback={<ChartSkeleton />}>
+            <CategoryTrendChart
+              data={categoryTrends.data}
+              categories={categoryTrends.categories}
+            />
+          </Suspense>
         </CardContent>
       </Card>
 

@@ -131,15 +131,15 @@ export function TransactionFilters() {
           type="date"
           value={toDateInputValue(dateFrom)}
           onChange={(e) => setDateRange(fromDateInputValue(e.target.value), dateTo)}
-          className="w-[140px]"
+          className="w-full sm:w-[140px]"
           aria-label="Date from"
         />
-        <span className="text-xs text-muted-foreground">to</span>
+        <span className="shrink-0 text-xs text-muted-foreground">to</span>
         <Input
           type="date"
           value={toDateInputValue(dateTo)}
           onChange={(e) => setDateRange(dateFrom, fromDateInputValue(e.target.value))}
-          className="w-[140px]"
+          className="w-full sm:w-[140px]"
           aria-label="Date to"
         />
       </div>
@@ -156,10 +156,10 @@ export function TransactionFilters() {
               amountMax
             )
           }
-          className="w-[100px]"
+          className="w-full sm:w-[100px]"
           aria-label="Amount min"
         />
-        <span className="text-xs text-muted-foreground">to</span>
+        <span className="shrink-0 text-xs text-muted-foreground">to</span>
         <Input
           type="number"
           placeholder="Max"
@@ -170,7 +170,7 @@ export function TransactionFilters() {
               e.target.value ? Number(e.target.value) : null
             )
           }
-          className="w-[100px]"
+          className="w-full sm:w-[100px]"
           aria-label="Amount max"
         />
       </div>
