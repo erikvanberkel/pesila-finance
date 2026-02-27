@@ -114,6 +114,34 @@ export function getTransactionColumns(options: {
       },
     },
     {
+      accessorKey: 'offsetAccount',
+      header: 'Offset Account',
+      cell: ({ row }) => {
+        const value = row.getValue<string>('offsetAccount')
+        return value ? (
+          <span className="block max-w-[150px] truncate text-sm" title={value}>
+            {value}
+          </span>
+        ) : (
+          <span className="text-muted-foreground">—</span>
+        )
+      },
+    },
+    {
+      accessorKey: 'paymentReference',
+      header: 'Payment Ref',
+      cell: ({ row }) => {
+        const value = row.getValue<string>('paymentReference')
+        return value ? (
+          <span className="block max-w-[150px] truncate text-sm" title={value}>
+            {value}
+          </span>
+        ) : (
+          <span className="text-muted-foreground">—</span>
+        )
+      },
+    },
+    {
       accessorKey: 'categoryId',
       header: 'Category',
       cell: ({ row }) => {

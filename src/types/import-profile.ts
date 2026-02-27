@@ -7,6 +7,8 @@ export interface ColumnMapping {
   category: number | null
   merchant: number | null
   notes: number | null
+  offsetAccount: number | null
+  paymentReference: number | null
   signIndicator: number | null
 }
 

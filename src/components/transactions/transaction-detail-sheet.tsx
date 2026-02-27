@@ -174,6 +174,18 @@ export function TransactionDetailSheet({
                 </DetailRow>
               )}
 
+              {transaction.offsetAccount && (
+                <DetailRow label="Offset Account">
+                  {transaction.offsetAccount}
+                </DetailRow>
+              )}
+
+              {transaction.paymentReference && (
+                <DetailRow label="Payment Reference">
+                  {transaction.paymentReference}
+                </DetailRow>
+              )}
+
               {transaction.tags.length > 0 && (
                 <DetailRow label="Tags">
                   <div className="flex flex-wrap justify-end gap-1">

@@ -17,6 +17,8 @@ export interface NormalizedTransaction {
   amount: number
   type: TransactionType
   notes: string
+  offsetAccount: string
+  paymentReference: string
 }
 
 export function parseCSVFile(
@@ -176,6 +178,8 @@ export function mapRowToTransaction(
   const description = mapping.description !== null ? row[mapping.description]?.trim() ?? '' : ''
   const merchant = mapping.merchant !== null ? row[mapping.merchant]?.trim() ?? '' : ''
   const notes = mapping.notes !== null ? row[mapping.notes]?.trim() ?? '' : ''
+  const offsetAccount = mapping.offsetAccount !== null ? row[mapping.offsetAccount]?.trim() ?? '' : ''
+  const paymentReference = mapping.paymentReference !== null ? row[mapping.paymentReference]?.trim() ?? '' : ''
 
-  return { date, description, merchant, amount, type, notes }
+  return { date, description, merchant, amount, type, notes, offsetAccount, paymentReference }
 }

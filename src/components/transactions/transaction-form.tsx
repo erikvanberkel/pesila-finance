@@ -39,6 +39,8 @@ interface FormState {
   type: TransactionType
   categoryId: string
   notes: string
+  offsetAccount: string
+  paymentReference: string
 }
 
 const EMPTY_FORM: FormState = {
@@ -49,6 +51,8 @@ const EMPTY_FORM: FormState = {
   type: TransactionType.EXPENSE,
   categoryId: '',
   notes: '',
+  offsetAccount: '',
+  paymentReference: '',
 }
 
 function toFormState(txn: Transaction): FormState {
@@ -62,6 +66,8 @@ function toFormState(txn: Transaction): FormState {
     type: txn.type,
     categoryId: txn.categoryId ?? '',
     notes: txn.notes,
+    offsetAccount: txn.offsetAccount ?? '',
+    paymentReference: txn.paymentReference ?? '',
   }
 }
 
@@ -121,6 +127,8 @@ export function TransactionForm({
           type: form.type,
           categoryId: form.categoryId || null,
           notes: form.notes.trim(),
+          offsetAccount: form.offsetAccount.trim(),
+          paymentReference: form.paymentReference.trim(),
         })
         toast.success('Transaction updated')
       } else {
@@ -133,6 +141,8 @@ export function TransactionForm({
           categoryId: form.categoryId || null,
           accountId: null,
           notes: form.notes.trim(),
+          offsetAccount: form.offsetAccount.trim(),
+          paymentReference: form.paymentReference.trim(),
           tags: [],
           importId: null,
           importHash: '',
@@ -282,6 +292,29 @@ export function TransactionForm({
               value={form.notes}
               onChange={(e) => updateField('notes', e.target.value)}
             />
+          </div>
+
+          {/* Offset Account + Payment Reference on same row */}
+          <div className="grid grid-cols-2 gap-3">
+            <div className="grid gap-2">
+              <Label htmlFor="txn-offset-account">Offset Account</Label>
+              <Input
+                id="txn-offset-account"
+                placeholder="e.g. NL91ABNA0417164300"
+                value={form.offsetAccount}
+                onChange={(e) => updateField('offsetAccount', e.target.value)}
+              />
+            </div>
+
+            <div className="grid gap-2">
+              <Label htmlFor="txn-payment-ref">Payment Reference</Label>
+              <Input
+                id="txn-payment-ref"
+                placeholder="e.g. 2024-001234"
+                value={form.paymentReference}
+                onChange={(e) => updateField('paymentReference', e.target.value)}
+              />
+            </div>
           </div>
 
           <DialogFooter>

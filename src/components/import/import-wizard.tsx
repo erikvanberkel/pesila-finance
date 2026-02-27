@@ -236,6 +236,8 @@ export function ImportWizard() {
         categoryId: null as string | null,
         accountId: selectedAccountId,
         notes: txn.notes,
+        offsetAccount: txn.offsetAccount ?? '',
+        paymentReference: txn.paymentReference ?? '',
         tags: [] as string[],
         importId,
         importHash: hashes[i],

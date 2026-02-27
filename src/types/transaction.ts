@@ -16,6 +16,8 @@ export interface Transaction {
   categoryId: string | null
   accountId: string | null
   notes: string
+  offsetAccount: string
+  paymentReference: string
   tags: string[]
   importId: string | null
   importHash: string

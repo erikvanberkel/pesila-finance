@@ -46,6 +46,8 @@ export function ImportPreviewTable() {
               <TableHead>Date</TableHead>
               <TableHead>Description</TableHead>
               <TableHead>Merchant</TableHead>
+              <TableHead>Offset Account</TableHead>
+              <TableHead>Payment Ref</TableHead>
               <TableHead className="text-right">Amount</TableHead>
               <TableHead>Type</TableHead>
             </TableRow>
@@ -87,6 +89,12 @@ export function ImportPreviewTable() {
                   </TableCell>
                   <TableCell className="max-w-32 truncate text-muted-foreground">
                     {txn.merchant || '—'}
+                  </TableCell>
+                  <TableCell className="max-w-32 truncate text-muted-foreground">
+                    {txn.offsetAccount || '—'}
+                  </TableCell>
+                  <TableCell className="max-w-32 truncate text-muted-foreground">
+                    {txn.paymentReference || '—'}
                   </TableCell>
                   <TableCell
                     className={cn(

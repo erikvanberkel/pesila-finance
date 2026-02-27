@@ -37,6 +37,8 @@ const COMMON_FIELDS: MappableField[] = [
   { key: 'description', label: 'Description' },
   { key: 'merchant', label: 'Merchant' },
   { key: 'notes', label: 'Notes' },
+  { key: 'offsetAccount', label: 'Offset Account' },
+  { key: 'paymentReference', label: 'Payment Reference' },
 ]
 
 function ColumnSelect({
@@ -127,6 +129,8 @@ export function ColumnMapper() {
           : '',
       merchant: columnMapping.merchant !== null ? row[columnMapping.merchant] ?? '' : '',
       notes: columnMapping.notes !== null ? row[columnMapping.notes] ?? '' : '',
+      offsetAccount: columnMapping.offsetAccount !== null ? row[columnMapping.offsetAccount] ?? '' : '',
+      paymentReference: columnMapping.paymentReference !== null ? row[columnMapping.paymentReference] ?? '' : '',
     }))
   }, [rawRows, columnMapping, amountStyle])
 
@@ -280,6 +284,8 @@ export function ColumnMapper() {
                       </>
                     )}
                     <TableHead>Merchant</TableHead>
+                    <TableHead>Offset Account</TableHead>
+                    <TableHead>Payment Ref</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -324,6 +330,12 @@ export function ColumnMapper() {
                       )}
                       <TableCell className={cn(!row.merchant && 'text-muted-foreground')}>
                         {row.merchant || '—'}
+                      </TableCell>
+                      <TableCell className={cn(!row.offsetAccount && 'text-muted-foreground')}>
+                        {row.offsetAccount || '—'}
+                      </TableCell>
+                      <TableCell className={cn(!row.paymentReference && 'text-muted-foreground')}>
+                        {row.paymentReference || '—'}
                       </TableCell>
                     </TableRow>
                   ))}

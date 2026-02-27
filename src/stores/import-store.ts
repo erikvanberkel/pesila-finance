@@ -68,6 +68,8 @@ const defaultColumnMapping: ColumnMapping = {
   category: null,
   merchant: null,
   notes: null,
+  offsetAccount: null,
+  paymentReference: null,
   signIndicator: null,
 }
 
