@@ -21,6 +21,7 @@ import {
 } from '@/components/ui/select'
 import { createRule, updateRule } from '@/services/rule-service'
 import { useCategories } from '@/hooks/use-categories'
+import { resolveIcon } from '@/components/categories/category-icon-picker'
 import { RuleField, RuleMatchType } from '@/types'
 import type { CategorizationRule } from '@/types'
 
@@ -259,11 +260,15 @@ export function RuleForm({ rule, open, onOpenChange }: RuleFormProps) {
                 <SelectValue placeholder="Select a category" />
               </SelectTrigger>
               <SelectContent>
-                {categories.map((cat) => (
-                  <SelectItem key={cat.id} value={cat.id}>
-                    {cat.name}
-                  </SelectItem>
-                ))}
+                {categories.map((cat) => {
+                  const Icon = resolveIcon(cat.icon)
+                  return (
+                    <SelectItem key={cat.id} value={cat.id}>
+                      <Icon className="size-4 shrink-0" style={{ color: cat.color }} />
+                      {cat.name}
+                    </SelectItem>
+                  )
+                })}
               </SelectContent>
             </Select>
             {errors.categoryId && (

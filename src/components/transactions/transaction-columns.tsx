@@ -4,6 +4,7 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { TransactionRowActions } from './transaction-row-actions'
+import { resolveIcon } from '@/components/categories/category-icon-picker'
 import { useFilterStore, type SortField } from '@/stores/filter-store'
 import { TransactionType } from '@/types'
 import type { Transaction, Category } from '@/types'
@@ -127,11 +128,14 @@ export function getTransactionColumns(options: {
           )
         }
 
+        const Icon = resolveIcon(category.icon)
         return (
           <Badge
             variant="secondary"
+            className="gap-1.5"
             style={{ backgroundColor: `${category.color}20`, color: category.color }}
           >
+            <Icon className="size-3" />
             {category.name}
           </Badge>
         )

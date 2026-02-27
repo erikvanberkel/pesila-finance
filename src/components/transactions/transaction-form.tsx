@@ -23,6 +23,7 @@ import { createTransaction, updateTransaction } from '@/services/transaction-ser
 import { db } from '@/db'
 import { TransactionType } from '@/types'
 import type { Transaction } from '@/types'
+import { resolveIcon } from '@/components/categories/category-icon-picker'
 
 interface TransactionFormProps {
   transaction?: Transaction
@@ -259,11 +260,15 @@ export function TransactionForm({
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="__none__">None</SelectItem>
-                {categories.map((cat) => (
-                  <SelectItem key={cat.id} value={cat.id}>
-                    {cat.name}
-                  </SelectItem>
-                ))}
+                {categories.sort((a, b) => a.name.localeCompare(b.name)).map((cat) => {
+                  const Icon = resolveIcon(cat.icon)
+                  return (
+                    <SelectItem key={cat.id} value={cat.id}>
+                      <Icon className="size-4 shrink-0" style={{ color: cat.color }} />
+                      {cat.name}
+                    </SelectItem>
+                  )
+                })}
               </SelectContent>
             </Select>
           </div>

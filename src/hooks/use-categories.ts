@@ -2,7 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '@/db'
 
 export function useCategories() {
-  const categories = useLiveQuery(() => db.categories.orderBy('sortOrder').toArray())
+  const categories = useLiveQuery(() => db.categories.orderBy('name').toArray())
   return { categories: categories ?? [], isLoading: categories === undefined }
 }
 

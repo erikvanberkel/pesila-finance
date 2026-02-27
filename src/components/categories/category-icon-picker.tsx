@@ -31,6 +31,14 @@ import {
   Dog,
   Wrench,
   Palette,
+  Landmark,
+  Users,
+  Clipboard,
+  Shield,
+  Scale,
+  Megaphone,
+  Truck,
+  User,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
@@ -71,6 +79,14 @@ const ICON_MAP: Record<string, LucideIcon> = {
   'dog': Dog,
   'wrench': Wrench,
   'palette': Palette,
+  'landmark': Landmark,
+  'users': Users,
+  'clipboard': Clipboard,
+  'shield': Shield,
+  'scale': Scale,
+  'megaphone': Megaphone,
+  'truck': Truck,
+  'user': User,
 }
 
 /** Resolve a lucide icon name string to its component. Falls back to HelpCircle. */

@@ -8,6 +8,7 @@ import {
   CommandItem,
 } from '@/components/ui/command'
 import { useCategories } from '@/hooks/use-categories'
+import { resolveIcon } from '@/components/categories/category-icon-picker'
 
 interface CategoryQuickSelectProps {
   open: boolean
@@ -38,19 +39,19 @@ export function CategoryQuickSelect({
       <CommandList>
         <CommandEmpty>No categories found.</CommandEmpty>
         <CommandGroup heading="Categories">
-          {categories.map((category) => (
-            <CommandItem
-              key={category.id}
-              value={category.name}
-              onSelect={() => handleSelect(category.id)}
-            >
-              <span
-                className="size-3 shrink-0 rounded-full"
-                style={{ backgroundColor: category.color }}
-              />
-              <span>{category.name}</span>
-            </CommandItem>
-          ))}
+          {categories.map((category) => {
+            const Icon = resolveIcon(category.icon)
+            return (
+              <CommandItem
+                key={category.id}
+                value={category.name}
+                onSelect={() => handleSelect(category.id)}
+              >
+                <Icon className="size-4 shrink-0" style={{ color: category.color }} />
+                <span>{category.name}</span>
+              </CommandItem>
+            )
+          })}
         </CommandGroup>
         <CommandGroup>
           <CommandItem

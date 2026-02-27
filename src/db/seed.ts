@@ -1,12 +1,11 @@
 import { v4 as uuidv4 } from 'uuid'
 import { db } from './index'
-import { DEFAULT_CATEGORIES } from '@/lib/constants'
+import { DEFAULT_CATEGORIES, SEED_VERSION } from '@/lib/constants'
 
-export async function seedDatabase() {
-  const count = await db.categories.count()
-  if (count > 0) return
+const SEED_VERSION_KEY = 'pesila-seed-version'
 
-  const categories = DEFAULT_CATEGORIES.map((cat, index) => ({
+function buildDefaults() {
+  return DEFAULT_CATEGORIES.map((cat, index) => ({
     id: uuidv4(),
     name: cat.name,
     icon: cat.icon,
@@ -16,6 +15,37 @@ export async function seedDatabase() {
     sortOrder: index,
     createdAt: new Date(),
   }))
+}
 
-  await db.categories.bulkAdd(categories)
+let seeding: Promise<void> | null = null
+
+export function seedDatabase() {
+  if (!seeding) seeding = doSeed()
+  return seeding
+}
+
+async function doSeed() {
+  const storedVersion = Number(localStorage.getItem(SEED_VERSION_KEY) || '0')
+
+  if (storedVersion >= SEED_VERSION) return
+
+  // Mark version immediately to prevent concurrent runs
+  localStorage.setItem(SEED_VERSION_KEY, String(SEED_VERSION))
+
+  // Remove old default categories (preserves user-created ones)
+  const oldDefaults = await db.categories.filter((c) => c.isDefault).toArray()
+  if (oldDefaults.length > 0) {
+    await db.categories.bulkDelete(oldDefaults.map((c) => c.id))
+  }
+
+  // Determine sortOrder offset to place defaults after user categories
+  const userCategories = await db.categories.toArray()
+  const maxSort = userCategories.reduce((max, c) => Math.max(max, c.sortOrder), -1)
+
+  const newDefaults = buildDefaults().map((c, i) => ({
+    ...c,
+    sortOrder: maxSort + 1 + i,
+  }))
+
+  await db.categories.bulkAdd(newDefaults)
 }
