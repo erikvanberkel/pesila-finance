@@ -2,7 +2,7 @@ import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import type { TransactionType } from '@/types'
 
-export type SortField = 'date' | 'amount' | 'description'
+export type SortField = 'date' | 'amount' | 'merchant'
 export type SortDirection = 'asc' | 'desc'
 
 interface FilterState {
