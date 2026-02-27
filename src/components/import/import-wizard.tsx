@@ -16,6 +16,7 @@ import type { ImportStep } from '@/stores/import-store'
 import { mapRowToTransaction } from '@/services/csv-parser'
 import { detectDuplicates } from '@/services/duplicate-detector'
 import { bulkCreateTransactions } from '@/services/transaction-service'
+import { updateImportProfile } from '@/services/import-profile-service'
 import { applyRulesToTransactions } from '@/services/categorization-engine'
 import { db } from '@/db'
 import { useAccounts } from '@/hooks/use-accounts'
@@ -87,6 +88,9 @@ export function ImportWizard() {
   const setStep = useImportStore((s) => s.setStep)
   const file = useImportStore((s) => s.file)
   const rawRows = useImportStore((s) => s.rawRows)
+  const selectedProfileId = useImportStore((s) => s.selectedProfileId)
+  const delimiter = useImportStore((s) => s.delimiter)
+  const skipRows = useImportStore((s) => s.skipRows)
   const columnMapping = useImportStore((s) => s.columnMapping)
   const dateFormat = useImportStore((s) => s.dateFormat)
   const amountStyle = useImportStore((s) => s.amountStyle)
@@ -248,6 +252,19 @@ export function ImportWizard() {
         .primaryKeys()
       const { categorized } = await applyRulesToTransactions(importedIds as string[])
 
+      // Update the profile with the settings used for this import
+      if (selectedProfileId) {
+        await updateImportProfile(selectedProfileId, {
+          columnMapping,
+          dateFormat,
+          delimiter,
+          skipRows,
+          amountStyle,
+          debitIsNegative,
+          expenseIndicator,
+        })
+      }
+
       const duplicateCount = excludedIndices.size
       const errorCount = rawRows.length - parsedTransactions.length
 
@@ -273,6 +290,14 @@ export function ImportWizard() {
     rawRows.length,
     setImportResults,
     setStep,
+    selectedProfileId,
+    columnMapping,
+    dateFormat,
+    delimiter,
+    skipRows,
+    amountStyle,
+    debitIsNegative,
+    expenseIndicator,
   ])
 
   return (
