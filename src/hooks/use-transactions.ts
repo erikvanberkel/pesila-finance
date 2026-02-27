@@ -1,6 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '@/db'
 import { useFilterStore } from '@/stores/filter-store'
+import { useUIStore } from '@/stores/ui-store'
 import type { Transaction } from '@/types'
 
 export function useTransactions() {
@@ -15,9 +16,12 @@ export function useTransactions() {
     sortField,
     sortDirection,
   } = useFilterStore()
+  const activeAccountId = useUIStore((s) => s.activeAccountId)
 
   const result = useLiveQuery(
     async () => {
+      if (!activeAccountId) return { items: [], total: 0 }
+
       let collection = db.transactions.orderBy(sortField)
 
       if (sortDirection === 'desc') {
@@ -25,6 +29,8 @@ export function useTransactions() {
       }
 
       const filterFn = (txn: Transaction): boolean => {
+        if (txn.accountId !== activeAccountId) return false
+
         if (search) {
           const lowerSearch = search.toLowerCase()
           const matchesSearch =
@@ -70,7 +76,7 @@ export function useTransactions() {
 
       return { items, total: items.length }
     },
-    [search, categoryIds, types, dateFrom, dateTo, amountMin, amountMax, sortField, sortDirection]
+    [search, categoryIds, types, dateFrom, dateTo, amountMin, amountMax, sortField, sortDirection, activeAccountId]
   )
 
   return {

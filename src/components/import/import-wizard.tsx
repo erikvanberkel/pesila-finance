@@ -2,14 +2,6 @@ import { useState, useMemo, useCallback } from 'react'
 import { v4 as uuidv4 } from 'uuid'
 import { ChevronLeft, ChevronRight, Loader2, Upload } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Label } from '@/components/ui/label'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select'
 import { Separator } from '@/components/ui/separator'
 import { useImportStore } from '@/stores/import-store'
 import type { ImportStep } from '@/stores/import-store'
@@ -19,7 +11,8 @@ import { bulkCreateTransactions } from '@/services/transaction-service'
 import { updateImportProfile } from '@/services/import-profile-service'
 import { applyRulesToTransactions } from '@/services/categorization-engine'
 import { db } from '@/db'
-import { useAccounts } from '@/hooks/use-accounts'
+import { TransactionType } from '@/types'
+import { useUIStore } from '@/stores/ui-store'
 import { CsvUploadZone } from './csv-upload-zone'
 import { ImportProfileSelector } from './import-profile-selector'
 import { ColumnMapper } from './column-mapper'
@@ -99,15 +92,14 @@ export function ImportWizard() {
   const parsedTransactions = useImportStore((s) => s.parsedTransactions)
   const excludedIndices = useImportStore((s) => s.excludedIndices)
   const hashes = useImportStore((s) => s.hashes)
-  const selectedAccountId = useImportStore((s) => s.selectedAccountId)
-  const setSelectedAccountId = useImportStore((s) => s.setSelectedAccountId)
+  const activeAccountId = useUIStore((s) => s.activeAccountId)
   const setParsedTransactions = useImportStore((s) => s.setParsedTransactions)
   const setDuplicateIndices = useImportStore((s) => s.setDuplicateIndices)
   const setHashes = useImportStore((s) => s.setHashes)
   const setAllExcluded = useImportStore((s) => s.setAllExcluded)
   const setImportResults = useImportStore((s) => s.setImportResults)
 
-  const { accounts } = useAccounts()
+
 
   const [isProcessing, setIsProcessing] = useState(false)
 
@@ -227,23 +219,33 @@ export function ImportWizard() {
         .map((txn, i) => ({ txn, i }))
         .filter(({ i }) => !excludedIndices.has(i))
 
-      const transactionData = toImport.map(({ txn, i }) => ({
-        date: txn.date,
-        description: txn.description,
-        merchant: txn.merchant,
-        amount: txn.amount,
-        type: txn.type,
-        categoryId: null as string | null,
-        accountId: selectedAccountId,
-        notes: txn.notes,
-        offsetAccount: txn.offsetAccount ?? '',
-        paymentReference: txn.paymentReference ?? '',
-        tags: [] as string[],
-        importId,
-        importHash: hashes[i],
-        isManual: false,
-        splitParts: [] as Array<{ categoryId: string; amount: number; note: string }>,
-      }))
+      // Build lookup of active account numbers (space-normalized) for transfer detection
+      const activeAccount = activeAccountId ? await db.accounts.get(activeAccountId) : null
+      const knownAccountNumbers = new Set(
+        (activeAccount?.accountNumbers ?? []).map((n) => n.replace(/\s/g, ''))
+      )
+
+      const transactionData = toImport.map(({ txn, i }) => {
+        const offsetNormalized = (txn.offsetAccount ?? '').replace(/\s/g, '')
+        const isTransfer = offsetNormalized !== '' && knownAccountNumbers.has(offsetNormalized)
+        return {
+          date: txn.date,
+          description: txn.description,
+          merchant: txn.merchant,
+          amount: isTransfer ? txn.signedAmount : txn.amount,
+          type: isTransfer ? TransactionType.TRANSFER : txn.type,
+          categoryId: null as string | null,
+          accountId: activeAccountId,
+          notes: txn.notes,
+          offsetAccount: txn.offsetAccount ?? '',
+          paymentReference: txn.paymentReference ?? '',
+          tags: [] as string[],
+          importId,
+          importHash: hashes[i],
+          isManual: false,
+          splitParts: [] as Array<{ categoryId: string; amount: number; note: string }>,
+        }
+      })
 
       const importedCount = await bulkCreateTransactions(transactionData)
 
@@ -252,7 +254,9 @@ export function ImportWizard() {
         .where('importId')
         .equals(importId)
         .primaryKeys()
-      const { categorized } = await applyRulesToTransactions(importedIds as string[])
+      const { categorized } = activeAccountId
+        ? await applyRulesToTransactions(activeAccountId, importedIds as string[])
+        : { categorized: 0 }
 
       // Update the profile with the settings used for this import
       if (selectedProfileId) {
@@ -288,7 +292,7 @@ export function ImportWizard() {
     parsedTransactions,
     excludedIndices,
     hashes,
-    selectedAccountId,
+    activeAccountId,
     rawRows.length,
     setImportResults,
     setStep,
@@ -318,30 +322,6 @@ export function ImportWizard() {
               </p>
             </div>
             <CsvUploadZone />
-            {file && accounts.length > 0 && (
-              <div className="space-y-1.5">
-                <Label>Account (optional)</Label>
-                <Select
-                  value={selectedAccountId ?? '__none__'}
-                  onValueChange={(v) => setSelectedAccountId(v === '__none__' ? null : v)}
-                >
-                  <SelectTrigger className="w-full">
-                    <SelectValue placeholder="Select account" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="__none__">No account</SelectItem>
-                    {accounts.map((a) => (
-                      <SelectItem key={a.id} value={a.id}>
-                        {a.name}
-                        {a.institution && (
-                          <span className="text-muted-foreground"> — {a.institution}</span>
-                        )}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-            )}
           </div>
         )}
 

@@ -13,7 +13,6 @@ interface FilterState {
   dateTo: Date | null
   amountMin: number | null
   amountMax: number | null
-  accountIds: string[]
 
   sortField: SortField
   sortDirection: SortDirection
@@ -23,7 +22,6 @@ interface FilterState {
   setTypes: (types: TransactionType[]) => void
   setDateRange: (from: Date | null, to: Date | null) => void
   setAmountRange: (min: number | null, max: number | null) => void
-  setAccountIds: (ids: string[]) => void
   setSort: (field: SortField, direction: SortDirection) => void
   resetFilters: () => void
 }
@@ -36,7 +34,6 @@ const filterDefaults = {
   dateTo: null as Date | null,
   amountMin: null as number | null,
   amountMax: null as number | null,
-  accountIds: [] as string[],
   sortField: 'date' as SortField,
   sortDirection: 'desc' as SortDirection,
 }
@@ -51,7 +48,6 @@ export const useFilterStore = create<FilterState>()(
       setTypes: (types) => set({ types }),
       setDateRange: (dateFrom, dateTo) => set({ dateFrom, dateTo }),
       setAmountRange: (amountMin, amountMax) => set({ amountMin, amountMax }),
-      setAccountIds: (accountIds) => set({ accountIds }),
       setSort: (sortField, sortDirection) => set({ sortField, sortDirection }),
       resetFilters: () => set({ ...filterDefaults }),
     }),
@@ -65,7 +61,6 @@ export const useFilterStore = create<FilterState>()(
         dateTo: state.dateTo,
         amountMin: state.amountMin,
         amountMax: state.amountMax,
-        accountIds: state.accountIds,
         sortField: state.sortField,
         sortDirection: state.sortDirection,
       }),

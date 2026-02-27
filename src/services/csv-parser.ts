@@ -15,6 +15,7 @@ export interface NormalizedTransaction {
   description: string
   merchant: string
   amount: number
+  signedAmount: number
   type: TransactionType
   notes: string
   offsetAccount: string
@@ -106,13 +107,14 @@ export function resolveAmount(
   amountStyle: 'single' | 'dual' | 'sign',
   debitIsNegative: boolean,
   expenseIndicator?: string
-): { amount: number; type: TransactionType } {
+): { amount: number; type: TransactionType; signedAmount: number } {
   if (amountStyle === 'single') {
     const rawAmount = mapping.amount !== null ? row[mapping.amount] : ''
     const amount = normalizeAmount(rawAmount)
     return {
       amount: Math.abs(amount),
       type: amount < 0 ? TransactionType.EXPENSE : TransactionType.INCOME,
+      signedAmount: amount,
     }
   }
 
@@ -126,6 +128,7 @@ export function resolveAmount(
     return {
       amount: Math.abs(amount),
       type: isExpense ? TransactionType.EXPENSE : TransactionType.INCOME,
+      signedAmount: isExpense ? -Math.abs(amount) : Math.abs(amount),
     }
   }
 
@@ -140,6 +143,7 @@ export function resolveAmount(
     return {
       amount,
       type: debitIsNegative ? TransactionType.EXPENSE : TransactionType.EXPENSE,
+      signedAmount: -amount,
     }
   }
 
@@ -147,10 +151,11 @@ export function resolveAmount(
     return {
       amount: Math.abs(credit),
       type: TransactionType.INCOME,
+      signedAmount: Math.abs(credit),
     }
   }
 
-  return { amount: 0, type: TransactionType.EXPENSE }
+  return { amount: 0, type: TransactionType.EXPENSE, signedAmount: 0 }
 }
 
 export function parseTransactionDate(raw: string, dateFormat: string): Date {
@@ -173,7 +178,7 @@ export function mapRowToTransaction(
   const rawDate = mapping.date !== null ? row[mapping.date] : ''
   const date = parseTransactionDate(rawDate, dateFormat)
 
-  const { amount, type } = resolveAmount(row, mapping, amountStyle, debitIsNegative, expenseIndicator)
+  const { amount, type, signedAmount } = resolveAmount(row, mapping, amountStyle, debitIsNegative, expenseIndicator)
 
   const description = mapping.description !== null ? row[mapping.description]?.trim() ?? '' : ''
   const merchant = mapping.merchant !== null ? row[mapping.merchant]?.trim() ?? '' : ''
@@ -181,5 +186,5 @@ export function mapRowToTransaction(
   const offsetAccount = mapping.offsetAccount !== null ? row[mapping.offsetAccount]?.trim() ?? '' : ''
   const paymentReference = mapping.paymentReference !== null ? row[mapping.paymentReference]?.trim() ?? '' : ''
 
-  return { date, description, merchant, amount, type, notes, offsetAccount, paymentReference }
+  return { date, description, merchant, amount, signedAmount, type, notes, offsetAccount, paymentReference }
 }

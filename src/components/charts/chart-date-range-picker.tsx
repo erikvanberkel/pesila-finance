@@ -3,6 +3,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { CalendarDays } from 'lucide-react'
 import { format } from 'date-fns'
 import { db } from '@/db'
+import { useUIStore } from '@/stores/ui-store'
 import { getDateRangePresets } from '@/lib/date-utils'
 import { Button } from '@/components/ui/button'
 import {
@@ -24,8 +25,17 @@ export function ChartDateRangePicker({
   onChange,
 }: ChartDateRangePickerProps) {
   const [open, setOpen] = useState(false)
+  const activeAccountId = useUIStore((s) => s.activeAccountId)
   const firstTransactionDate = useLiveQuery(
-    () => db.transactions.orderBy('date').first().then((t) => t?.date ?? null),
+    () => {
+      if (!activeAccountId) return Promise.resolve(null)
+      return db.transactions
+        .where('accountId')
+        .equals(activeAccountId)
+        .sortBy('date')
+        .then((txns) => txns[0]?.date ?? null)
+    },
+    [activeAccountId],
   )
   const presets = useMemo(() => getDateRangePresets(firstTransactionDate), [firstTransactionDate])
 

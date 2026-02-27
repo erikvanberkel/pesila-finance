@@ -7,6 +7,7 @@ export interface CategorizationRule {
   matchType: RuleMatchType
   pattern: string
   categoryId: string
+  accountId: string
   amountMin: number | null
   amountMax: number | null
   priority: number

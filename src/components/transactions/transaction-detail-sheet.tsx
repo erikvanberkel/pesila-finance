@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { useLiveQuery } from 'dexie-react-hooks'
 import { Pencil, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import {
@@ -23,7 +22,8 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
 import { deleteTransaction } from '@/services/transaction-service'
-import { db } from '@/db'
+import { useCategories } from '@/hooks/use-categories'
+import { useAccounts } from '@/hooks/use-accounts'
 import { TransactionType } from '@/types'
 import type { Transaction } from '@/types'
 import { formatCurrency, formatDate, cn } from '@/lib/utils'
@@ -52,10 +52,10 @@ export function TransactionDetailSheet({
 }: TransactionDetailSheetProps) {
   const [showDeleteDialog, setShowDeleteDialog] = useState(false)
 
-  const categories = useLiveQuery(() => db.categories.toArray()) ?? []
+  const { categories } = useCategories()
   const categoryMap = new Map(categories.map((c) => [c.id, c]))
 
-  const accounts = useLiveQuery(() => db.accounts.toArray()) ?? []
+  const { accounts } = useAccounts()
   const accountMap = new Map(accounts.map((a) => [a.id, a]))
 
   if (!transaction) return null
@@ -68,7 +68,8 @@ export function TransactionDetailSheet({
     ? accountMap.get(transaction.accountId)
     : null
 
-  const isIncome = transaction.type === TransactionType.INCOME
+  const isPositive = transaction.type === TransactionType.INCOME ||
+    (transaction.type === TransactionType.TRANSFER && transaction.amount > 0)
 
   const typeVariantMap: Record<TransactionType, 'secondary' | 'destructive' | 'outline'> = {
     [TransactionType.INCOME]: 'secondary',
@@ -115,12 +116,12 @@ export function TransactionDetailSheet({
               <p
                 className={cn(
                   'text-3xl font-bold tabular-nums',
-                  isIncome
+                  isPositive
                     ? 'text-emerald-600 dark:text-emerald-400'
                     : 'text-red-600 dark:text-red-400'
                 )}
               >
-                {isIncome ? '+' : '-'}{formatCurrency(Math.abs(transaction.amount))}
+                {isPositive ? '+' : '-'}{formatCurrency(Math.abs(transaction.amount))}
               </p>
               <p className="mt-1 text-sm text-muted-foreground">
                 {transaction.description}

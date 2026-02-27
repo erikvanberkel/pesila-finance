@@ -10,11 +10,13 @@ interface UIState {
   sidebarCollapsed: boolean
   theme: 'light' | 'dark'
   dateRange: DateRange
+  activeAccountId: string | null
   toggleSidebar: () => void
   setSidebarCollapsed: (collapsed: boolean) => void
   setTheme: (theme: 'light' | 'dark') => void
   toggleTheme: () => void
   setDateRange: (range: DateRange) => void
+  setActiveAccountId: (id: string | null) => void
 }
 
 export const useUIStore = create<UIState>()(
@@ -23,6 +25,7 @@ export const useUIStore = create<UIState>()(
       sidebarCollapsed: false,
       theme: 'light',
       dateRange: { from: null, to: null },
+      activeAccountId: null,
 
       toggleSidebar: () =>
         set((state) => ({ sidebarCollapsed: !state.sidebarCollapsed })),
@@ -43,12 +46,14 @@ export const useUIStore = create<UIState>()(
         }),
 
       setDateRange: (dateRange) => set({ dateRange }),
+      setActiveAccountId: (activeAccountId) => set({ activeAccountId }),
     }),
     {
       name: 'pesila-ui',
       partialize: (state) => ({
         sidebarCollapsed: state.sidebarCollapsed,
         theme: state.theme,
+        activeAccountId: state.activeAccountId,
       }),
       onRehydrateStorage: () => (state) => {
         if (state?.theme === 'dark') {

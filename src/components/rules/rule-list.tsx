@@ -36,6 +36,7 @@ import { createRule, updateRule, deleteRule } from '@/services/rule-service'
 import { RuleForm } from '@/components/rules/rule-form'
 import { RuleTester } from '@/components/rules/rule-tester'
 import { RulePriorityManager } from '@/components/rules/rule-priority-manager'
+import { resolveIcon } from '@/components/categories/category-icon-picker'
 import { RuleMatchType } from '@/types'
 import type { CategorizationRule } from '@/types'
 
@@ -93,6 +94,7 @@ export function RuleList() {
         matchType: rule.matchType,
         pattern: rule.pattern,
         categoryId: rule.categoryId,
+        accountId: rule.accountId,
         amountMin: rule.amountMin,
         amountMax: rule.amountMax,
         isEnabled: rule.isEnabled,
@@ -243,18 +245,22 @@ export function RuleList() {
                         </code>
                       </TableCell>
                       <TableCell>
-                        {category ? (
-                          <Badge
-                            variant="secondary"
-                            style={{
-                              backgroundColor: category.color + '20',
-                              color: category.color,
-                              borderColor: category.color + '40',
-                            }}
-                          >
-                            {category.name}
-                          </Badge>
-                        ) : (
+                        {category ? (() => {
+                          const Icon = resolveIcon(category.icon)
+                          return (
+                            <Badge
+                              variant="secondary"
+                              style={{
+                                backgroundColor: category.color + '20',
+                                color: category.color,
+                                borderColor: category.color + '40',
+                              }}
+                            >
+                              <Icon className="size-3" />
+                              {category.name}
+                            </Badge>
+                          )
+                        })() : (
                           <span className="text-muted-foreground text-xs">Unknown</span>
                         )}
                       </TableCell>

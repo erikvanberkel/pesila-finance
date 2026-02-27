@@ -17,11 +17,13 @@ import {
 import { CategoryForm } from '@/components/categories/category-form'
 import { resolveIcon } from '@/components/categories/category-icon-picker'
 import { useCategories } from '@/hooks/use-categories'
+import { useUIStore } from '@/stores/ui-store'
 import { deleteCategory, getCategoryTransactionCounts } from '@/services/category-service'
 import type { Category } from '@/types'
 
 export function CategoryList() {
   const { categories, isLoading } = useCategories()
+  const activeAccountId = useUIStore((s) => s.activeAccountId)
 
   const [counts, setCounts] = useState<Map<string, number>>(new Map())
   const [countsLoading, setCountsLoading] = useState(true)
@@ -35,9 +37,10 @@ export function CategoryList() {
   const [isDeleting, setIsDeleting] = useState(false)
 
   useEffect(() => {
+    if (!activeAccountId) return
     let cancelled = false
     setCountsLoading(true)
-    getCategoryTransactionCounts()
+    getCategoryTransactionCounts(activeAccountId)
       .then((result) => {
         if (!cancelled) {
           setCounts(result)
@@ -48,7 +51,7 @@ export function CategoryList() {
         if (!cancelled) setCountsLoading(false)
       })
     return () => { cancelled = true }
-  }, [categories])
+  }, [categories, activeAccountId])
 
   const handleAdd = () => {
     setEditingCategory(undefined)

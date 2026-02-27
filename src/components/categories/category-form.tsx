@@ -15,6 +15,7 @@ import { CategoryIconPicker } from '@/components/categories/category-icon-picker
 import { CategoryColorPicker } from '@/components/categories/category-color-picker'
 import { createCategory, updateCategory } from '@/services/category-service'
 import { useCategories } from '@/hooks/use-categories'
+import { useUIStore } from '@/stores/ui-store'
 import type { Category } from '@/types'
 
 interface CategoryFormProps {
@@ -46,6 +47,7 @@ function toFormState(cat: Category): FormState {
 export function CategoryForm({ category, open, onOpenChange }: CategoryFormProps) {
   const isEdit = category !== undefined
   const { categories } = useCategories()
+  const activeAccountId = useUIStore((s) => s.activeAccountId)
 
   const [form, setForm] = useState<FormState>(EMPTY_FORM)
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -86,6 +88,7 @@ export function CategoryForm({ category, open, onOpenChange }: CategoryFormProps
           icon: form.icon,
           color: form.color,
           parentId: null,
+          accountId: activeAccountId!,
           isDefault: false,
           sortOrder: categories.length,
         })

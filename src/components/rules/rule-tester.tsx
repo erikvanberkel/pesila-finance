@@ -21,6 +21,7 @@ import {
 } from '@/components/ui/table'
 import { matchRule } from '@/services/categorization-engine'
 import { db } from '@/db'
+import { useUIStore } from '@/stores/ui-store'
 import { formatCurrency, formatDate } from '@/lib/utils'
 import { RuleMatchType } from '@/types'
 import type { CategorizationRule, Transaction } from '@/types'
@@ -42,7 +43,14 @@ const MATCH_TYPE_LABELS: Record<RuleMatchType, string> = {
 const DISPLAY_LIMIT = 20
 
 export function RuleTester({ rule, open, onOpenChange }: RuleTesterProps) {
-  const transactions = useLiveQuery(() => db.transactions.toArray())
+  const activeAccountId = useUIStore((s) => s.activeAccountId)
+  const transactions = useLiveQuery(
+    () => {
+      if (!activeAccountId) return Promise.resolve([])
+      return db.transactions.where('accountId').equals(activeAccountId).toArray()
+    },
+    [activeAccountId],
+  )
   const [matches, setMatches] = useState<Transaction[]>([])
   const [totalTransactions, setTotalTransactions] = useState(0)
   const [isChecking, setIsChecking] = useState(false)

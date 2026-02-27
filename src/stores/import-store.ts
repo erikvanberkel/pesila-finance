@@ -53,9 +53,6 @@ interface ImportState {
   // Profile & Account
   selectedProfileId: string | null
   setSelectedProfileId: (id: string | null) => void
-  selectedAccountId: string | null
-  setSelectedAccountId: (id: string | null) => void
-
   reset: () => void
 }
 
@@ -94,7 +91,6 @@ const initialState = {
   duplicateCount: 0,
   errorCount: 0,
   selectedProfileId: null as string | null,
-  selectedAccountId: null as string | null,
 }
 
 export const useImportStore = create<ImportState>()((set) => ({
@@ -136,7 +132,6 @@ export const useImportStore = create<ImportState>()((set) => ({
     set({ importedCount, duplicateCount, errorCount }),
 
   setSelectedProfileId: (selectedProfileId) => set({ selectedProfileId }),
-  setSelectedAccountId: (selectedAccountId) => set({ selectedAccountId }),
 
   reset: () => set({ ...initialState, duplicateIndices: new Set(), excludedIndices: new Set() }),
 }))

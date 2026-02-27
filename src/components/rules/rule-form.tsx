@@ -21,6 +21,7 @@ import {
 } from '@/components/ui/select'
 import { createRule, updateRule } from '@/services/rule-service'
 import { useCategories } from '@/hooks/use-categories'
+import { useUIStore } from '@/stores/ui-store'
 import { resolveIcon } from '@/components/categories/category-icon-picker'
 import { RuleField, RuleMatchType } from '@/types'
 import type { CategorizationRule } from '@/types'
@@ -85,6 +86,7 @@ const PATTERN_PLACEHOLDERS: Record<RuleMatchType, string> = {
 export function RuleForm({ rule, open, onOpenChange }: RuleFormProps) {
   const isEdit = rule !== undefined
   const { categories } = useCategories()
+  const activeAccountId = useUIStore((s) => s.activeAccountId)
 
   const [form, setForm] = useState<FormState>(EMPTY_FORM)
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -139,6 +141,7 @@ export function RuleForm({ rule, open, onOpenChange }: RuleFormProps) {
         matchType: form.matchType,
         pattern: form.pattern.trim(),
         categoryId: form.categoryId,
+        accountId: activeAccountId!,
         amountMin: form.amountMin ? Number(form.amountMin) : null,
         amountMax: form.amountMax ? Number(form.amountMax) : null,
         isEnabled: form.isEnabled,

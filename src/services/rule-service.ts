@@ -9,10 +9,10 @@ export async function createRule(
   const now = new Date()
 
   const maxPriority = await db.rules
-    .orderBy('priority')
-    .reverse()
-    .first()
-    .then((r) => r?.priority ?? -1)
+    .where('accountId')
+    .equals(data.accountId)
+    .sortBy('priority')
+    .then((rules) => rules.at(-1)?.priority ?? -1)
 
   const rule: CategorizationRule = {
     ...data,
@@ -44,8 +44,8 @@ export async function getRule(id: string): Promise<CategorizationRule | undefine
   return db.rules.get(id)
 }
 
-export async function getAllRules(): Promise<CategorizationRule[]> {
-  return db.rules.orderBy('priority').toArray()
+export async function getRulesForAccount(accountId: string): Promise<CategorizationRule[]> {
+  return db.rules.where('accountId').equals(accountId).sortBy('priority')
 }
 
 export async function reorderRules(orderedIds: string[]): Promise<void> {

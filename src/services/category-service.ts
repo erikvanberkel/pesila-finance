@@ -40,9 +40,9 @@ export async function getAllCategories(): Promise<Category[]> {
   return db.categories.orderBy('sortOrder').toArray()
 }
 
-export async function getCategoryTransactionCounts(): Promise<Map<string, number>> {
+export async function getCategoryTransactionCounts(accountId: string): Promise<Map<string, number>> {
   const counts = new Map<string, number>()
-  await db.transactions.each((txn) => {
+  await db.transactions.where('accountId').equals(accountId).each((txn) => {
     if (txn.categoryId) {
       counts.set(txn.categoryId, (counts.get(txn.categoryId) ?? 0) + 1)
     }

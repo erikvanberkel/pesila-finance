@@ -177,16 +177,16 @@ export function getTransactionColumns(options: {
       cell: ({ row }) => {
         const amount = row.getValue<number>('amount')
         const type = row.original.type
-        const isIncome = type === TransactionType.INCOME
+        const isPositive = type === TransactionType.INCOME || (type === TransactionType.TRANSFER && amount > 0)
 
         return (
           <span
             className={cn(
               'text-sm font-medium tabular-nums',
-              isIncome ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'
+              isPositive ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'
             )}
           >
-            {isIncome ? '+' : '-'}{formatCurrency(Math.abs(amount))}
+            {isPositive ? '+' : '-'}{formatCurrency(Math.abs(amount))}
           </span>
         )
       },

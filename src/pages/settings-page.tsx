@@ -35,6 +35,7 @@ import { exportTransactionsCSV } from '@/services/export-service'
 import { deleteImportProfile } from '@/services/import-profile-service'
 import { useImportProfiles } from '@/hooks/use-import-profiles'
 import { useUIStore } from '@/stores/ui-store'
+import { AccountList } from '@/components/accounts/account-list'
 import { db } from '@/db'
 
 export function SettingsPage() {
@@ -196,6 +197,19 @@ export function SettingsPage() {
               {isImporting ? 'Importing...' : 'Import Database (JSON)'}
             </Button>
           </div>
+        </CardContent>
+      </Card>
+
+      {/* Accounts */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Accounts</CardTitle>
+          <CardDescription>
+            Manage your bank accounts. Each account has its own categories, rules, and transactions.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <AccountList />
         </CardContent>
       </Card>
 

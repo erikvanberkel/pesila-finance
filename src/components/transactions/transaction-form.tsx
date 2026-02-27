@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-import { useLiveQuery } from 'dexie-react-hooks'
 import { toast } from 'sonner'
 import {
   Dialog,
@@ -20,7 +19,8 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { createTransaction, updateTransaction } from '@/services/transaction-service'
-import { db } from '@/db'
+import { useCategories } from '@/hooks/use-categories'
+import { useUIStore } from '@/stores/ui-store'
 import { TransactionType } from '@/types'
 import type { Transaction } from '@/types'
 import { resolveIcon } from '@/components/categories/category-icon-picker'
@@ -62,7 +62,7 @@ function toFormState(txn: Transaction): FormState {
       : new Date(txn.date).toISOString().split('T')[0],
     description: txn.description,
     merchant: txn.merchant,
-    amount: String(Math.abs(txn.amount)),
+    amount: String(txn.type === TransactionType.TRANSFER ? txn.amount : Math.abs(txn.amount)),
     type: txn.type,
     categoryId: txn.categoryId ?? '',
     notes: txn.notes,
@@ -77,7 +77,8 @@ export function TransactionForm({
   onOpenChange,
 }: TransactionFormProps) {
   const isEdit = transaction !== undefined
-  const categories = useLiveQuery(() => db.categories.toArray()) ?? []
+  const { categories } = useCategories()
+  const activeAccountId = useUIStore((s) => s.activeAccountId)
 
   const [form, setForm] = useState<FormState>(EMPTY_FORM)
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -100,8 +101,10 @@ export function TransactionForm({
     if (!form.description.trim()) {
       newErrors.description = 'Description is required'
     }
-    if (!form.amount || Number(form.amount) <= 0) {
-      newErrors.amount = 'Amount must be greater than 0'
+    if (!form.amount || Number(form.amount) === 0) {
+      newErrors.amount = 'Amount is required'
+    } else if (form.type !== TransactionType.TRANSFER && Number(form.amount) < 0) {
+      newErrors.amount = 'Amount must be positive'
     }
 
     setErrors(newErrors)
@@ -139,7 +142,7 @@ export function TransactionForm({
           amount,
           type: form.type,
           categoryId: form.categoryId || null,
-          accountId: null,
+          accountId: activeAccountId,
           notes: form.notes.trim(),
           offsetAccount: form.offsetAccount.trim(),
           paymentReference: form.paymentReference.trim(),
@@ -229,7 +232,7 @@ export function TransactionForm({
                 id="txn-amount"
                 type="number"
                 step="0.01"
-                min="0"
+                min={form.type === TransactionType.TRANSFER ? undefined : '0'}
                 placeholder="0.00"
                 value={form.amount}
                 onChange={(e) => updateField('amount', e.target.value)}

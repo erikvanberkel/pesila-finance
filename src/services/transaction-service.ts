@@ -1,5 +1,6 @@
 import { v4 as uuidv4 } from 'uuid'
 import { db } from '@/db'
+import { TransactionType } from '@/types'
 import type { Transaction } from '@/types'
 
 export async function createTransaction(
@@ -35,6 +36,17 @@ export async function updateTransaction(
   id: string,
   updates: Partial<Omit<Transaction, 'id' | 'createdAt'>>
 ): Promise<void> {
+  // When a category is assigned to a transfer, switch type to income/expense based on sign
+  if ('categoryId' in updates && updates.categoryId) {
+    const txn = await db.transactions.get(id)
+    if (txn && txn.type === TransactionType.TRANSFER) {
+      updates = {
+        ...updates,
+        type: txn.amount >= 0 ? TransactionType.INCOME : TransactionType.EXPENSE,
+      }
+    }
+  }
+
   await db.transactions.update(id, {
     ...updates,
     updatedAt: new Date(),

@@ -4,6 +4,7 @@ import { db } from '@/db'
 import type { Transaction, Category } from '@/types'
 import { TransactionType } from '@/types'
 import { getPreviousPeriod } from '@/lib/date-utils'
+import { useUIStore } from '@/stores/ui-store'
 
 export interface DashboardStats {
   totalIncome: number
@@ -51,6 +52,8 @@ function percentChange(current: number, previous: number): number {
 }
 
 export function useDashboardStats(from: Date | null, to: Date | null) {
+  const activeAccountId = useUIStore((s) => s.activeAccountId)
+
   const prevPeriod = useMemo(
     () => (from && to ? getPreviousPeriod(from, to) : null),
     [from?.getTime(), to?.getTime()],
@@ -58,15 +61,23 @@ export function useDashboardStats(from: Date | null, to: Date | null) {
 
   const result = useLiveQuery(
     async () => {
+      if (!activeAccountId) return null
+
+      const accountFilter = (t: Transaction) => t.accountId === activeAccountId
+
       // Current period transactions
       let currentTxns: Transaction[]
       if (from && to) {
         currentTxns = await db.transactions
           .where('date')
           .between(from, to, true, true)
+          .filter(accountFilter)
           .toArray()
       } else {
-        currentTxns = await db.transactions.toArray()
+        currentTxns = await db.transactions
+          .where('accountId')
+          .equals(activeAccountId)
+          .toArray()
       }
 
       // Previous period transactions
@@ -75,6 +86,7 @@ export function useDashboardStats(from: Date | null, to: Date | null) {
         prevTxns = await db.transactions
           .where('date')
           .between(prevPeriod.from, prevPeriod.to, true, true)
+          .filter(accountFilter)
           .toArray()
       }
 
@@ -95,7 +107,7 @@ export function useDashboardStats(from: Date | null, to: Date | null) {
       }
 
       // Top categories (expenses only)
-      const categories = await db.categories.toArray()
+      const categories = await db.categories.where('accountId').equals(activeAccountId).toArray()
       const categoryMap = new Map<string, Category>()
       for (const cat of categories) {
         categoryMap.set(cat.id, cat)
@@ -131,14 +143,15 @@ export function useDashboardStats(from: Date | null, to: Date | null) {
 
       // Recent transactions
       const recentTransactions = await db.transactions
-        .orderBy('date')
+        .where('accountId')
+        .equals(activeAccountId)
         .reverse()
-        .limit(10)
-        .toArray()
+        .sortBy('date')
+        .then((txns) => txns.slice(0, 10))
 
       return { stats, topCategories, recentTransactions }
     },
-    [from?.getTime(), to?.getTime(), prevPeriod?.from.getTime(), prevPeriod?.to.getTime()],
+    [from?.getTime(), to?.getTime(), prevPeriod?.from.getTime(), prevPeriod?.to.getTime(), activeAccountId],
   )
 
   return {

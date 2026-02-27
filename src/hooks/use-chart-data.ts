@@ -8,6 +8,7 @@ import {
   getDatePeriodKey,
   generatePeriodBuckets,
 } from '@/lib/date-utils'
+import { useUIStore } from '@/stores/ui-store'
 
 export interface SpendingOverTimePoint {
   period: string
@@ -50,20 +51,30 @@ export function useChartData(
   to: Date | null,
   granularity: Granularity,
 ) {
+  const activeAccountId = useUIStore((s) => s.activeAccountId)
+
   const transactions = useLiveQuery(
     async () => {
+      if (!activeAccountId) return []
       if (from && to) {
         return db.transactions
           .where('date')
           .between(from, to, true, true)
+          .filter((t) => t.accountId === activeAccountId)
           .toArray()
       }
-      return db.transactions.toArray()
+      return db.transactions.where('accountId').equals(activeAccountId).toArray()
     },
-    [from?.getTime(), to?.getTime()],
+    [from?.getTime(), to?.getTime(), activeAccountId],
   )
 
-  const categories = useLiveQuery(() => db.categories.toArray())
+  const categories = useLiveQuery(
+    () => {
+      if (!activeAccountId) return Promise.resolve([])
+      return db.categories.where('accountId').equals(activeAccountId).toArray()
+    },
+    [activeAccountId],
+  )
 
   const chartData = useMemo(() => {
     if (!transactions || !categories || !from || !to) return null

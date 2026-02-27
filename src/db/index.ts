@@ -17,9 +17,9 @@ class PesilaFinanceDB extends Dexie {
 
     this.version(1).stores({
       transactions:
-        'id, date, categoryId, accountId, type, importHash, importId, [date+type], [categoryId+date]',
-      categories: 'id, name, parentId, sortOrder',
-      rules: 'id, categoryId, priority, isEnabled',
+        'id, date, description, amount, categoryId, accountId, type, importHash, importId, [date+type], [categoryId+date]',
+      categories: 'id, name, parentId, accountId, sortOrder',
+      rules: 'id, categoryId, accountId, priority, isEnabled',
       accounts: 'id, name, importProfileId',
       importProfiles: 'id, name, institution',
     })

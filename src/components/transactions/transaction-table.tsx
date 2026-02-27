@@ -6,7 +6,6 @@ import {
   flexRender,
 } from '@tanstack/react-table'
 import { useVirtualizer } from '@tanstack/react-virtual'
-import { useLiveQuery } from 'dexie-react-hooks'
 import { FileX } from 'lucide-react'
 import {
   TableRow,
@@ -20,9 +19,9 @@ import { TransactionDetailSheet } from './transaction-detail-sheet'
 import { BulkActionsBar } from './bulk-actions-bar'
 import { CategoryQuickSelect } from './category-quick-select'
 import { useFilterStore } from '@/stores/filter-store'
+import { useCategories } from '@/hooks/use-categories'
 import { deleteTransaction, deleteTransactions } from '@/services/transaction-service'
 import { updateTransaction } from '@/services/transaction-service'
-import { db } from '@/db'
 import type { Transaction } from '@/types'
 import { toast } from 'sonner'
 
@@ -37,7 +36,7 @@ export function TransactionTable({
   total,
   isLoading,
 }: TransactionTableProps) {
-  const categories = useLiveQuery(() => db.categories.toArray()) ?? []
+  const { categories } = useCategories()
 
   const [editTransaction, setEditTransaction] = useState<Transaction | undefined>(undefined)
   const [editOpen, setEditOpen] = useState(false)

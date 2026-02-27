@@ -47,9 +47,10 @@ export function findMatchingRule(
 }
 
 export async function applyRulesToTransactions(
+  accountId: string,
   transactionIds?: string[]
 ): Promise<{ categorized: number; total: number }> {
-  const allRules = await db.rules.orderBy('priority').toArray()
+  const allRules = await db.rules.where('accountId').equals(accountId).sortBy('priority')
   const enabledRules = allRules.filter((r) => r.isEnabled)
 
   if (enabledRules.length === 0) {
@@ -58,7 +59,7 @@ export async function applyRulesToTransactions(
 
   // Build set of valid category IDs to detect orphaned references
   const validCategoryIds = new Set(
-    (await db.categories.toArray()).map((c) => c.id)
+    (await db.categories.where('accountId').equals(accountId).toArray()).map((c) => c.id)
   )
 
   const isUncategorized = (t: Transaction) =>
@@ -71,6 +72,8 @@ export async function applyRulesToTransactions(
     )
   } else {
     uncategorized = await db.transactions
+      .where('accountId')
+      .equals(accountId)
       .filter((t) => isUncategorized(t))
       .toArray()
   }

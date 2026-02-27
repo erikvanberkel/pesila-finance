@@ -4,6 +4,7 @@ export interface Category {
   icon: string
   color: string
   parentId: string | null
+  accountId: string
   isDefault: boolean
   sortOrder: number
   createdAt: Date

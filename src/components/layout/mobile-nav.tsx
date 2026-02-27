@@ -11,7 +11,16 @@ import {
   Wallet,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 import { cn } from '@/lib/utils'
+import { useUIStore } from '@/stores/ui-store'
+import { useAccounts } from '@/hooks/use-accounts'
 
 const navItems = [
   { to: '/', icon: LayoutDashboard, label: 'Dashboard' },
@@ -23,6 +32,8 @@ const navItems = [
 
 export function MobileNav() {
   const [open, setOpen] = useState(false)
+  const { accounts } = useAccounts()
+  const { activeAccountId, setActiveAccountId } = useUIStore()
 
   return (
     <div className="md:hidden">
@@ -51,6 +62,25 @@ export function MobileNav() {
                 <X className="h-4 w-4" />
               </Button>
             </div>
+            {accounts.length > 1 && (
+              <div className="border-b px-4 py-2">
+                <Select
+                  value={activeAccountId ?? ''}
+                  onValueChange={(v) => setActiveAccountId(v)}
+                >
+                  <SelectTrigger className="w-full">
+                    <SelectValue placeholder="Select account" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {accounts.map((a) => (
+                      <SelectItem key={a.id} value={a.id}>
+                        {a.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
             <nav className="flex flex-col gap-1 p-4">
               {navItems.map((item) => (
                 <NavLink
