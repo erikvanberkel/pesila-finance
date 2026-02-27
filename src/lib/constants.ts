@@ -25,7 +25,6 @@ export const DEFAULT_CATEGORIES: DefaultCategory[] = [
   { name: 'Bank Fees & Interest', icon: 'credit-card', color: '#6b7280' },
   { name: 'Vehicle Expenses', icon: 'car', color: '#84cc16' },
   { name: "Owner's Draw", icon: 'user', color: '#a855f7' },
-  { name: 'Transfer', icon: 'arrow-left-right', color: '#9ca3af' },
   { name: 'Client Care', icon: 'coffee', color: '#fb923c' },
   { name: 'Uncategorized', icon: 'help-circle', color: '#d4d4d4' },
 ]

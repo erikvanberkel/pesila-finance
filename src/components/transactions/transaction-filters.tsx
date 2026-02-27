@@ -161,6 +161,23 @@ export function TransactionFilters() {
         </PopoverTrigger>
         <PopoverContent className="w-56 p-2" align="start">
           <div className="max-h-64 overflow-y-auto">
+            {(() => {
+              const allIds = ['__uncategorized__', ...categories.map((c) => c.id)]
+              const allSelected = allIds.length > 0 && allIds.every((id) => categoryIds.includes(id))
+              const someSelected = categoryIds.length > 0 && !allSelected
+              return (
+                <>
+                  <label className="flex cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-sm font-medium hover:bg-accent">
+                    <Checkbox
+                      checked={allSelected || (someSelected && 'indeterminate')}
+                      onCheckedChange={() => setCategoryIds(allSelected ? [] : allIds)}
+                    />
+                    <span className="truncate">Toggle all</span>
+                  </label>
+                  <div className="my-1 border-t" />
+                </>
+              )
+            })()}
             <label className="flex cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-sm hover:bg-accent">
               <Checkbox
                 checked={categoryIds.includes('__uncategorized__')}

@@ -1,6 +1,8 @@
 import { useState, useMemo } from 'react'
+import { useLiveQuery } from 'dexie-react-hooks'
 import { CalendarDays } from 'lucide-react'
 import { format } from 'date-fns'
+import { db } from '@/db'
 import { getDateRangePresets } from '@/lib/date-utils'
 import { Button } from '@/components/ui/button'
 import {
@@ -22,7 +24,10 @@ export function ChartDateRangePicker({
   onChange,
 }: ChartDateRangePickerProps) {
   const [open, setOpen] = useState(false)
-  const presets = useMemo(() => getDateRangePresets(), [])
+  const firstTransactionDate = useLiveQuery(
+    () => db.transactions.orderBy('date').first().then((t) => t?.date ?? null),
+  )
+  const presets = useMemo(() => getDateRangePresets(firstTransactionDate), [firstTransactionDate])
 
   const activePreset = useMemo(() => {
     if (!from || !to) return null

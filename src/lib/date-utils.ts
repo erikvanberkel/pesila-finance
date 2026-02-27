@@ -31,7 +31,7 @@ export interface PeriodBucket {
   end: Date
 }
 
-export function getDateRangePresets(): DateRangePreset[] {
+export function getDateRangePresets(firstTransactionDate?: Date | null): DateRangePreset[] {
   const now = new Date()
   return [
     {
@@ -73,7 +73,7 @@ export function getDateRangePresets(): DateRangePreset[] {
     {
       label: 'All Time',
       value: 'all-time',
-      getRange: () => ({ from: new Date(2000, 0, 1), to: endOfDay(now) }),
+      getRange: () => ({ from: firstTransactionDate ? startOfDay(firstTransactionDate) : new Date(2000, 0, 1), to: endOfDay(now) }),
     },
   ]
 }

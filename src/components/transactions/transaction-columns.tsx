@@ -52,6 +52,8 @@ function SortableHeader({
 
 export function getTransactionColumns(options: {
   categories: Category[]
+  showOffsetAccount?: boolean
+  showPaymentReference?: boolean
   onEdit: (txn: Transaction) => void
   onDelete: (txn: Transaction) => void
   onViewDetail: (txn: Transaction) => void
