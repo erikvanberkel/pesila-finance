@@ -18,9 +18,6 @@ interface FilterState {
   sortField: SortField
   sortDirection: SortDirection
 
-  page: number
-  pageSize: number
-
   setSearch: (search: string) => void
   setCategoryIds: (ids: string[]) => void
   setTypes: (types: TransactionType[]) => void
@@ -28,8 +25,6 @@ interface FilterState {
   setAmountRange: (min: number | null, max: number | null) => void
   setAccountIds: (ids: string[]) => void
   setSort: (field: SortField, direction: SortDirection) => void
-  setPage: (page: number) => void
-  setPageSize: (size: number) => void
   resetFilters: () => void
 }
 
@@ -44,8 +39,6 @@ const filterDefaults = {
   accountIds: [] as string[],
   sortField: 'date' as SortField,
   sortDirection: 'desc' as SortDirection,
-  page: 0,
-  pageSize: 25,
 }
 
 export const useFilterStore = create<FilterState>()(
@@ -53,20 +46,14 @@ export const useFilterStore = create<FilterState>()(
     (set) => ({
       ...filterDefaults,
 
-      setSearch: (search) => set({ search, page: 0 }),
-      setCategoryIds: (categoryIds) => set({ categoryIds, page: 0 }),
-      setTypes: (types) => set({ types, page: 0 }),
-      setDateRange: (dateFrom, dateTo) => set({ dateFrom, dateTo, page: 0 }),
-      setAmountRange: (amountMin, amountMax) => set({ amountMin, amountMax, page: 0 }),
-      setAccountIds: (accountIds) => set({ accountIds, page: 0 }),
-      setSort: (sortField, sortDirection) => set({ sortField, sortDirection, page: 0 }),
-      setPage: (page) => set({ page }),
-      setPageSize: (pageSize) => set({ pageSize, page: 0 }),
-      resetFilters: () =>
-        set((state) => ({
-          ...filterDefaults,
-          pageSize: state.pageSize,
-        })),
+      setSearch: (search) => set({ search }),
+      setCategoryIds: (categoryIds) => set({ categoryIds }),
+      setTypes: (types) => set({ types }),
+      setDateRange: (dateFrom, dateTo) => set({ dateFrom, dateTo }),
+      setAmountRange: (amountMin, amountMax) => set({ amountMin, amountMax }),
+      setAccountIds: (accountIds) => set({ accountIds }),
+      setSort: (sortField, sortDirection) => set({ sortField, sortDirection }),
+      resetFilters: () => set({ ...filterDefaults }),
     }),
     {
       name: 'pesila-filters',
@@ -81,7 +68,6 @@ export const useFilterStore = create<FilterState>()(
         accountIds: state.accountIds,
         sortField: state.sortField,
         sortDirection: state.sortDirection,
-        pageSize: state.pageSize,
       }),
     }
   )

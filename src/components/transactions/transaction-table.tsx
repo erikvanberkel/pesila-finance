@@ -1,28 +1,18 @@
-import { useMemo, useState, useCallback } from 'react'
+import { useMemo, useState, useCallback, useRef, useEffect } from 'react'
 import {
   useReactTable,
   getCoreRowModel,
   getFilteredRowModel,
   flexRender,
 } from '@tanstack/react-table'
+import { useVirtualizer } from '@tanstack/react-virtual'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ChevronLeft, ChevronRight, FileX } from 'lucide-react'
+import { FileX } from 'lucide-react'
 import {
-  Table,
-  TableHeader,
-  TableBody,
   TableRow,
   TableHead,
   TableCell,
 } from '@/components/ui/table'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select'
-import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { getTransactionColumns } from './transaction-columns'
 import { TransactionForm } from './transaction-form'
@@ -47,11 +37,6 @@ export function TransactionTable({
   total,
   isLoading,
 }: TransactionTableProps) {
-  const page = useFilterStore((s) => s.page)
-  const pageSize = useFilterStore((s) => s.pageSize)
-  const setPage = useFilterStore((s) => s.setPage)
-  const setPageSize = useFilterStore((s) => s.setPageSize)
-
   const categories = useLiveQuery(() => db.categories.toArray()) ?? []
 
   const [editTransaction, setEditTransaction] = useState<Transaction | undefined>(undefined)
@@ -60,6 +45,17 @@ export function TransactionTable({
   const [detailOpen, setDetailOpen] = useState(false)
   const [quickSelectOpen, setQuickSelectOpen] = useState(false)
   const [rowSelection, setRowSelection] = useState<Record<string, boolean>>({})
+
+  const scrollContainerRef = useRef<HTMLDivElement>(null)
+
+  // Scroll to top when filters or sort change
+  const filterKey = useFilterStore((s) =>
+    `${s.search}|${s.categoryIds.join(',')}|${s.types.join(',')}|${s.sortField}|${s.sortDirection}|${s.dateFrom}|${s.dateTo}|${s.amountMin}|${s.amountMax}`
+  )
+
+  useEffect(() => {
+    scrollContainerRef.current?.scrollTo({ top: 0 })
+  }, [filterKey])
 
   const handleEdit = useCallback((txn: Transaction) => {
     setEditTransaction(txn)
@@ -124,24 +120,30 @@ export function TransactionTable({
     columns,
     getCoreRowModel: getCoreRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
-    manualPagination: true,
-    pageCount: Math.ceil(total / pageSize),
     enableRowSelection: true,
     onRowSelectionChange: setRowSelection,
     state: {
-      pagination: { pageIndex: page, pageSize },
       rowSelection,
     },
   })
 
-  const totalPages = Math.ceil(total / pageSize)
+  const { rows } = table.getRowModel()
+
+  const virtualizer = useVirtualizer({
+    count: rows.length,
+    getScrollElement: () => scrollContainerRef.current,
+    estimateSize: () => 41,
+    overscan: 10,
+  })
+
+  const virtualItems = virtualizer.getVirtualItems()
 
   if (isLoading) {
     return (
-      <div className="space-y-4">
-        <div className="rounded-md border">
-          <Table>
-            <TableHeader>
+      <div className="flex min-h-0 flex-1 flex-col gap-4">
+        <div className="min-h-0 flex-1 overflow-hidden rounded-md border">
+          <table className="w-full text-sm">
+            <thead className="[&_tr]:border-b">
               <TableRow>
                 <TableHead className="w-[40px]" />
                 <TableHead>Date</TableHead>
@@ -151,9 +153,9 @@ export function TransactionTable({
                 <TableHead>Type</TableHead>
                 <TableHead className="w-[40px]" />
               </TableRow>
-            </TableHeader>
-            <TableBody>
-              {Array.from({ length: 6 }).map((_, i) => (
+            </thead>
+            <tbody>
+              {Array.from({ length: 12 }).map((_, i) => (
                 <TableRow key={i}>
                   <TableCell><Skeleton className="h-4 w-4" /></TableCell>
                   <TableCell><Skeleton className="h-4 w-20" /></TableCell>
@@ -164,18 +166,23 @@ export function TransactionTable({
                   <TableCell><Skeleton className="h-4 w-4" /></TableCell>
                 </TableRow>
               ))}
-            </TableBody>
-          </Table>
+            </tbody>
+          </table>
         </div>
       </div>
     )
   }
 
   return (
-    <div className="space-y-4">
-      <div className="overflow-x-auto rounded-md border">
-        <Table>
-          <TableHeader>
+    <div className="flex min-h-0 flex-1 flex-col gap-4">
+      {/* Scroll container */}
+      <div
+        ref={scrollContainerRef}
+        className="min-h-0 flex-1 overflow-auto rounded-md border"
+      >
+        <table className="w-full caption-bottom text-sm">
+          {/* Sticky header */}
+          <thead className="sticky top-0 z-10 bg-background [&_tr]:border-b">
             {table.getHeaderGroups().map((headerGroup) => (
               <TableRow key={headerGroup.id}>
                 {headerGroup.headers.map((header) => (
@@ -190,26 +197,59 @@ export function TransactionTable({
                 ))}
               </TableRow>
             ))}
-          </TableHeader>
-          <TableBody>
-            {table.getRowModel().rows.length > 0 ? (
-              table.getRowModel().rows.map((row) => (
-                <TableRow
-                  key={row.id}
-                  data-state={row.getIsSelected() && 'selected'}
-                  className="cursor-pointer"
-                  onClick={() => handleViewDetail(row.original)}
-                >
-                  {row.getVisibleCells().map((cell) => (
-                    <TableCell key={cell.id}>
-                      {flexRender(
-                        cell.column.columnDef.cell,
-                        cell.getContext()
-                      )}
-                    </TableCell>
-                  ))}
-                </TableRow>
-              ))
+          </thead>
+
+          {/* Virtualized body */}
+          <tbody className="[&_tr:last-child]:border-0">
+            {rows.length > 0 ? (
+              <>
+                {virtualItems.length > 0 && virtualItems[0].start > 0 && (
+                  <tr>
+                    <td
+                      colSpan={columns.length}
+                      style={{ height: virtualItems[0].start, padding: 0, border: 'none' }}
+                    />
+                  </tr>
+                )}
+
+                {virtualItems.map((virtualRow) => {
+                  const row = rows[virtualRow.index]
+                  return (
+                    <TableRow
+                      key={row.id}
+                      data-index={virtualRow.index}
+                      ref={(node) => virtualizer.measureElement(node)}
+                      data-state={row.getIsSelected() && 'selected'}
+                      className="cursor-pointer"
+                      onClick={() => handleViewDetail(row.original)}
+                    >
+                      {row.getVisibleCells().map((cell) => (
+                        <TableCell key={cell.id}>
+                          {flexRender(
+                            cell.column.columnDef.cell,
+                            cell.getContext()
+                          )}
+                        </TableCell>
+                      ))}
+                    </TableRow>
+                  )
+                })}
+
+                {virtualItems.length > 0 && (
+                  <tr>
+                    <td
+                      colSpan={columns.length}
+                      style={{
+                        height:
+                          virtualizer.getTotalSize() -
+                          (virtualItems[virtualItems.length - 1]?.end ?? 0),
+                        padding: 0,
+                        border: 'none',
+                      }}
+                    />
+                  </tr>
+                )}
+              </>
             ) : (
               <TableRow>
                 <TableCell
@@ -226,64 +266,18 @@ export function TransactionTable({
                 </TableCell>
               </TableRow>
             )}
-          </TableBody>
-        </Table>
+          </tbody>
+        </table>
       </div>
 
-      {/* Pagination */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2 text-sm text-muted-foreground">
-          <span>
-            {table.getFilteredSelectedRowModel().rows.length > 0 && (
-              <>{table.getFilteredSelectedRowModel().rows.length} of{' '}</>
-            )}
-            {total} transaction{total !== 1 ? 's' : ''}
-          </span>
-        </div>
-
-        <div className="flex items-center gap-4">
-          <div className="flex items-center gap-2">
-            <span className="text-sm text-muted-foreground">Rows</span>
-            <Select
-              value={String(pageSize)}
-              onValueChange={(value) => setPageSize(Number(value))}
-            >
-              <SelectTrigger size="sm" className="w-[70px]">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="10">10</SelectItem>
-                <SelectItem value="25">25</SelectItem>
-                <SelectItem value="50">50</SelectItem>
-                <SelectItem value="100">100</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-
-          <div className="flex items-center gap-1">
-            <span className="text-sm text-muted-foreground">
-              Page {totalPages > 0 ? page + 1 : 0} of {totalPages}
-            </span>
-            <Button
-              variant="outline"
-              size="icon-xs"
-              onClick={() => setPage(page - 1)}
-              disabled={page === 0}
-            >
-              <ChevronLeft className="size-4" />
-              <span className="sr-only">Previous page</span>
-            </Button>
-            <Button
-              variant="outline"
-              size="icon-xs"
-              onClick={() => setPage(page + 1)}
-              disabled={page >= totalPages - 1}
-            >
-              <ChevronRight className="size-4" />
-              <span className="sr-only">Next page</span>
-            </Button>
-          </div>
-        </div>
+      {/* Footer */}
+      <div className="flex shrink-0 items-center text-sm text-muted-foreground">
+        <span>
+          {table.getFilteredSelectedRowModel().rows.length > 0 && (
+            <>{table.getFilteredSelectedRowModel().rows.length} of{' '}</>
+          )}
+          {total} transaction{total !== 1 ? 's' : ''}
+        </span>
       </div>
 
       {/* Edit dialog */}

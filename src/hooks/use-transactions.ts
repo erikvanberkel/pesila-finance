@@ -14,8 +14,6 @@ export function useTransactions() {
     amountMax,
     sortField,
     sortDirection,
-    page,
-    pageSize,
   } = useFilterStore()
 
   const result = useLiveQuery(
@@ -41,7 +39,7 @@ export function useTransactions() {
           if (isUncategorized) {
             if (!includeUncategorized) return false
           } else {
-            if (!categoryIds.includes(txn.categoryId)) return false
+            if (!categoryIds.includes(txn.categoryId!)) return false
           }
         }
 
@@ -68,13 +66,11 @@ export function useTransactions() {
         return true
       }
 
-      const allFiltered = await collection.filter(filterFn).toArray()
-      const total = allFiltered.length
-      const items = allFiltered.slice(page * pageSize, (page + 1) * pageSize)
+      const items = await collection.filter(filterFn).toArray()
 
-      return { items, total }
+      return { items, total: items.length }
     },
-    [search, categoryIds, types, dateFrom, dateTo, amountMin, amountMax, sortField, sortDirection, page, pageSize]
+    [search, categoryIds, types, dateFrom, dateTo, amountMin, amountMax, sortField, sortDirection]
   )
 
   return {

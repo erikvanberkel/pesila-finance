@@ -11,8 +11,8 @@ export function TransactionsPage() {
   const [showCreateDialog, setShowCreateDialog] = useState(false)
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between">
+    <div className="flex h-full flex-col gap-4">
+      <div className="flex shrink-0 items-center justify-between">
         <div>
           <h2 className="text-2xl font-bold tracking-tight">Transactions</h2>
           <p className="text-muted-foreground">
@@ -25,7 +25,9 @@ export function TransactionsPage() {
         </Button>
       </div>
 
-      <TransactionFilters />
+      <div className="shrink-0">
+        <TransactionFilters />
+      </div>
 
       <TransactionTable
         transactions={transactions}
