@@ -7,6 +7,7 @@ export interface ColumnMapping {
   category: number | null
   merchant: number | null
   notes: number | null
+  signIndicator: number | null
 }
 
 export interface ImportProfile {
@@ -17,8 +18,9 @@ export interface ImportProfile {
   dateFormat: string
   delimiter: string
   skipRows: number
-  amountStyle: 'single' | 'dual'
+  amountStyle: 'single' | 'dual' | 'sign'
   debitIsNegative: boolean
+  expenseIndicator: string
   createdAt: Date
   updatedAt: Date
 }

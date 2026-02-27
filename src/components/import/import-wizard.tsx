@@ -91,6 +91,7 @@ export function ImportWizard() {
   const dateFormat = useImportStore((s) => s.dateFormat)
   const amountStyle = useImportStore((s) => s.amountStyle)
   const debitIsNegative = useImportStore((s) => s.debitIsNegative)
+  const expenseIndicator = useImportStore((s) => s.expenseIndicator)
   const parsedTransactions = useImportStore((s) => s.parsedTransactions)
   const excludedIndices = useImportStore((s) => s.excludedIndices)
   const hashes = useImportStore((s) => s.hashes)
@@ -117,7 +118,11 @@ export function ImportWizard() {
         const hasAmount =
           amountStyle === 'single'
             ? columnMapping.amount !== null
-            : columnMapping.debit !== null && columnMapping.credit !== null
+            : amountStyle === 'sign'
+              ? columnMapping.amount !== null &&
+                columnMapping.signIndicator !== null &&
+                expenseIndicator.trim() !== ''
+              : columnMapping.debit !== null && columnMapping.credit !== null
         return hasDate && hasAmount
       }
       case 'preview': {
@@ -127,7 +132,7 @@ export function ImportWizard() {
       case 'import':
         return false
     }
-  }, [step, file, columnMapping, amountStyle, parsedTransactions.length, excludedIndices.size])
+  }, [step, file, columnMapping, amountStyle, expenseIndicator, parsedTransactions.length, excludedIndices.size])
 
   const stepIndex = STEPS.findIndex((s) => s.key === step)
   const canGoBack = stepIndex > 0 && step !== 'import'
@@ -149,7 +154,8 @@ export function ImportWizard() {
               columnMapping,
               dateFormat,
               amountStyle,
-              debitIsNegative
+              debitIsNegative,
+              expenseIndicator
             )
             transactions.push(txn)
           } catch {
@@ -194,6 +200,7 @@ export function ImportWizard() {
     dateFormat,
     amountStyle,
     debitIsNegative,
+    expenseIndicator,
     setStep,
     setParsedTransactions,
     setDuplicateIndices,

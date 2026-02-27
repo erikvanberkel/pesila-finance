@@ -8,6 +8,7 @@ import {
 } from '@/components/ui/select'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { Checkbox } from '@/components/ui/checkbox'
+import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Separator } from '@/components/ui/separator'
 import {
@@ -84,6 +85,8 @@ export function ColumnMapper() {
   const setAmountStyle = useImportStore((s) => s.setAmountStyle)
   const debitIsNegative = useImportStore((s) => s.debitIsNegative)
   const setDebitIsNegative = useImportStore((s) => s.setDebitIsNegative)
+  const expenseIndicator = useImportStore((s) => s.expenseIndicator)
+  const setExpenseIndicator = useImportStore((s) => s.setExpenseIndicator)
 
   const handleMappingChange = (key: keyof ColumnMapping, idx: number | null) => {
     setColumnMapping({ [key]: idx })
@@ -99,9 +102,15 @@ export function ColumnMapper() {
       date: columnMapping.date !== null ? row[columnMapping.date] ?? '' : '',
       description: columnMapping.description !== null ? row[columnMapping.description] ?? '' : '',
       amount:
-        amountStyle === 'single'
+        amountStyle === 'single' || amountStyle === 'sign'
           ? columnMapping.amount !== null
             ? row[columnMapping.amount] ?? ''
+            : ''
+          : '',
+      sign:
+        amountStyle === 'sign'
+          ? columnMapping.signIndicator !== null
+            ? row[columnMapping.signIndicator] ?? ''
             : ''
           : '',
       debit:
@@ -122,7 +131,7 @@ export function ColumnMapper() {
   }, [rawRows, columnMapping, amountStyle])
 
   const hasPreviewData = previewRows.some(
-    (r) => r.date || r.description || r.amount || r.debit || r.credit
+    (r) => r.date || r.description || r.amount || r.debit || r.credit || r.sign
   )
 
   return (
@@ -145,8 +154,8 @@ export function ColumnMapper() {
         <Label>Amount Columns</Label>
         <RadioGroup
           value={amountStyle}
-          onValueChange={(v) => setAmountStyle(v as 'single' | 'dual')}
-          className="flex gap-6"
+          onValueChange={(v) => setAmountStyle(v as 'single' | 'dual' | 'sign')}
+          className="flex flex-wrap gap-6"
         >
           <div className="flex items-center gap-2">
             <RadioGroupItem value="single" id="amount-single" />
@@ -160,6 +169,12 @@ export function ColumnMapper() {
               Separate debit/credit
             </Label>
           </div>
+          <div className="flex items-center gap-2">
+            <RadioGroupItem value="sign" id="amount-sign" />
+            <Label htmlFor="amount-sign" className="font-normal">
+              Amount + sign indicator
+            </Label>
+          </div>
         </RadioGroup>
 
         {amountStyle === 'single' && (
@@ -169,6 +184,41 @@ export function ColumnMapper() {
             value={columnMapping.amount}
             onChange={handleMappingChange}
           />
+        )}
+
+        {amountStyle === 'sign' && (
+          <div className="space-y-4">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <ColumnSelect
+                field={{ key: 'amount', label: 'Amount', required: true }}
+                headers={rawHeaders}
+                value={columnMapping.amount}
+                onChange={handleMappingChange}
+              />
+              <ColumnSelect
+                field={{ key: 'signIndicator', label: 'Sign Indicator', required: true }}
+                headers={rawHeaders}
+                value={columnMapping.signIndicator}
+                onChange={handleMappingChange}
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="expense-indicator">
+                Expense indicator value <span className="ml-1 text-destructive">*</span>
+              </Label>
+              <Input
+                id="expense-indicator"
+                placeholder='e.g. "Af", "Debit", "D"'
+                value={expenseIndicator}
+                onChange={(e) => setExpenseIndicator(e.target.value)}
+                className="max-w-xs"
+              />
+              <p className="text-xs text-muted-foreground">
+                The text value in the sign column that means expense. Any other value is treated as
+                income.
+              </p>
+            </div>
+          </div>
         )}
 
         {amountStyle === 'dual' && (
@@ -218,6 +268,11 @@ export function ColumnMapper() {
                     <TableHead>Description</TableHead>
                     {amountStyle === 'single' ? (
                       <TableHead className="text-right">Amount</TableHead>
+                    ) : amountStyle === 'sign' ? (
+                      <>
+                        <TableHead className="text-right">Amount</TableHead>
+                        <TableHead>Sign</TableHead>
+                      </>
                     ) : (
                       <>
                         <TableHead className="text-right">Debit</TableHead>
@@ -242,6 +297,17 @@ export function ColumnMapper() {
                         >
                           {row.amount || '—'}
                         </TableCell>
+                      ) : amountStyle === 'sign' ? (
+                        <>
+                          <TableCell
+                            className={cn('text-right', !row.amount && 'text-muted-foreground')}
+                          >
+                            {row.amount || '—'}
+                          </TableCell>
+                          <TableCell className={cn(!row.sign && 'text-muted-foreground')}>
+                            {row.sign || '—'}
+                          </TableCell>
+                        </>
                       ) : (
                         <>
                           <TableCell

@@ -24,12 +24,14 @@ interface ImportState {
   // Step 3: Map Columns
   columnMapping: ColumnMapping
   dateFormat: string
-  amountStyle: 'single' | 'dual'
+  amountStyle: 'single' | 'dual' | 'sign'
   debitIsNegative: boolean
+  expenseIndicator: string
   setColumnMapping: (mapping: Partial<ColumnMapping>) => void
   setDateFormat: (format: string) => void
-  setAmountStyle: (style: 'single' | 'dual') => void
+  setAmountStyle: (style: 'single' | 'dual' | 'sign') => void
   setDebitIsNegative: (value: boolean) => void
+  setExpenseIndicator: (value: string) => void
 
   // Step 4: Preview
   parsedTransactions: NormalizedTransaction[]
@@ -66,6 +68,7 @@ const defaultColumnMapping: ColumnMapping = {
   category: null,
   merchant: null,
   notes: null,
+  signIndicator: null,
 }
 
 const initialState = {
@@ -80,6 +83,7 @@ const initialState = {
   dateFormat: 'MM/dd/yyyy',
   amountStyle: 'single' as const,
   debitIsNegative: true,
+  expenseIndicator: '',
   parsedTransactions: [] as NormalizedTransaction[],
   duplicateIndices: new Set<number>(),
   excludedIndices: new Set<number>(),
@@ -109,6 +113,7 @@ export const useImportStore = create<ImportState>()((set) => ({
   setDateFormat: (dateFormat) => set({ dateFormat }),
   setAmountStyle: (amountStyle) => set({ amountStyle }),
   setDebitIsNegative: (debitIsNegative) => set({ debitIsNegative }),
+  setExpenseIndicator: (expenseIndicator) => set({ expenseIndicator }),
 
   setParsedTransactions: (parsedTransactions) => set({ parsedTransactions }),
   setDuplicateIndices: (duplicateIndices) => set({ duplicateIndices }),

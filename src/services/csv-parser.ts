@@ -101,8 +101,9 @@ export function normalizeAmount(raw: string): number {
 export function resolveAmount(
   row: string[],
   mapping: ColumnMapping,
-  amountStyle: 'single' | 'dual',
-  debitIsNegative: boolean
+  amountStyle: 'single' | 'dual' | 'sign',
+  debitIsNegative: boolean,
+  expenseIndicator?: string
 ): { amount: number; type: TransactionType } {
   if (amountStyle === 'single') {
     const rawAmount = mapping.amount !== null ? row[mapping.amount] : ''
@@ -110,6 +111,19 @@ export function resolveAmount(
     return {
       amount: Math.abs(amount),
       type: amount < 0 ? TransactionType.EXPENSE : TransactionType.INCOME,
+    }
+  }
+
+  if (amountStyle === 'sign') {
+    const rawAmount = mapping.amount !== null ? row[mapping.amount] : ''
+    const amount = normalizeAmount(rawAmount)
+    const signValue = mapping.signIndicator !== null ? row[mapping.signIndicator]?.trim() : ''
+    const isExpense = expenseIndicator
+      ? signValue.toLowerCase() === expenseIndicator.trim().toLowerCase()
+      : false
+    return {
+      amount: Math.abs(amount),
+      type: isExpense ? TransactionType.EXPENSE : TransactionType.INCOME,
     }
   }
 
@@ -150,13 +164,14 @@ export function mapRowToTransaction(
   row: string[],
   mapping: ColumnMapping,
   dateFormat: string,
-  amountStyle: 'single' | 'dual',
-  debitIsNegative: boolean
+  amountStyle: 'single' | 'dual' | 'sign',
+  debitIsNegative: boolean,
+  expenseIndicator?: string
 ): NormalizedTransaction {
   const rawDate = mapping.date !== null ? row[mapping.date] : ''
   const date = parseTransactionDate(rawDate, dateFormat)
 
-  const { amount, type } = resolveAmount(row, mapping, amountStyle, debitIsNegative)
+  const { amount, type } = resolveAmount(row, mapping, amountStyle, debitIsNegative, expenseIndicator)
 
   const description = mapping.description !== null ? row[mapping.description]?.trim() ?? '' : ''
   const merchant = mapping.merchant !== null ? row[mapping.merchant]?.trim() ?? '' : ''

@@ -35,12 +35,14 @@ export function ImportProfileSelector() {
   const setSkipRows = useImportStore((s) => s.setSkipRows)
   const setAmountStyle = useImportStore((s) => s.setAmountStyle)
   const setDebitIsNegative = useImportStore((s) => s.setDebitIsNegative)
+  const setExpenseIndicator = useImportStore((s) => s.setExpenseIndicator)
   const columnMapping = useImportStore((s) => s.columnMapping)
   const dateFormat = useImportStore((s) => s.dateFormat)
   const delimiter = useImportStore((s) => s.delimiter)
   const skipRows = useImportStore((s) => s.skipRows)
   const amountStyle = useImportStore((s) => s.amountStyle)
   const debitIsNegative = useImportStore((s) => s.debitIsNegative)
+  const expenseIndicator = useImportStore((s) => s.expenseIndicator)
 
   const [dialogOpen, setDialogOpen] = useState(false)
   const [profileName, setProfileName] = useState('')
@@ -64,6 +66,7 @@ export function ImportProfileSelector() {
       setSkipRows(profile.skipRows)
       setAmountStyle(profile.amountStyle)
       setDebitIsNegative(profile.debitIsNegative)
+      setExpenseIndicator(profile.expenseIndicator ?? '')
     },
     [
       profiles,
@@ -74,6 +77,7 @@ export function ImportProfileSelector() {
       setSkipRows,
       setAmountStyle,
       setDebitIsNegative,
+      setExpenseIndicator,
     ]
   )
 
@@ -95,6 +99,7 @@ export function ImportProfileSelector() {
         skipRows,
         amountStyle,
         debitIsNegative,
+        expenseIndicator,
       }
 
       if (selectedProfileId) {
@@ -123,6 +128,7 @@ export function ImportProfileSelector() {
     skipRows,
     amountStyle,
     debitIsNegative,
+    expenseIndicator,
     selectedProfileId,
     setSelectedProfileId,
   ])
