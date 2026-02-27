@@ -56,14 +56,22 @@ export async function applyRulesToTransactions(
     return { categorized: 0, total: 0 }
   }
 
+  // Build set of valid category IDs to detect orphaned references
+  const validCategoryIds = new Set(
+    (await db.categories.toArray()).map((c) => c.id)
+  )
+
+  const isUncategorized = (t: Transaction) =>
+    t.categoryId === null || !validCategoryIds.has(t.categoryId)
+
   let uncategorized: Transaction[]
   if (transactionIds && transactionIds.length > 0) {
     uncategorized = await db.transactions.bulkGet(transactionIds).then(
-      (txns) => txns.filter((t): t is Transaction => t !== undefined && t.categoryId === null)
+      (txns) => txns.filter((t): t is Transaction => t !== undefined && isUncategorized(t))
     )
   } else {
     uncategorized = await db.transactions
-      .filter((t) => t.categoryId === null)
+      .filter((t) => isUncategorized(t))
       .toArray()
   }
 
