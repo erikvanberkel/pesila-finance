@@ -1,9 +1,17 @@
 import { useEffect, useState } from 'react'
-import { Search, X } from 'lucide-react'
+import { ChevronDown, HelpCircle, Search, X } from 'lucide-react'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from '@/components/ui/popover'
 import { useFilterStore } from '@/stores/filter-store'
+import { useCategories } from '@/hooks/use-categories'
 import { TransactionType } from '@/types'
+import { resolveIcon } from '@/components/categories/category-icon-picker'
 import { cn } from '@/lib/utils'
 
 function TypeToggle({
@@ -44,7 +52,11 @@ export function TransactionFilters() {
   const amountMin = useFilterStore((s) => s.amountMin)
   const amountMax = useFilterStore((s) => s.amountMax)
   const setAmountRange = useFilterStore((s) => s.setAmountRange)
+  const categoryIds = useFilterStore((s) => s.categoryIds)
+  const setCategoryIds = useFilterStore((s) => s.setCategoryIds)
   const resetFilters = useFilterStore((s) => s.resetFilters)
+
+  const { categories } = useCategories()
 
   const [searchInput, setSearchInput] = useState(search)
 
@@ -71,9 +83,18 @@ export function TransactionFilters() {
     }
   }
 
+  const handleCategoryToggle = (categoryId: string) => {
+    if (categoryIds.includes(categoryId)) {
+      setCategoryIds(categoryIds.filter((id) => id !== categoryId))
+    } else {
+      setCategoryIds([...categoryIds, categoryId])
+    }
+  }
+
   const hasActiveFilters =
     search !== '' ||
     types.length > 0 ||
+    categoryIds.length > 0 ||
     dateFrom !== null ||
     dateTo !== null ||
     amountMin !== null ||
@@ -124,6 +145,49 @@ export function TransactionFilters() {
           onToggle={handleTypeToggle}
         />
       </div>
+
+      {/* Category filter */}
+      <Popover>
+        <PopoverTrigger asChild>
+          <Button variant="outline" size="sm" className="gap-1.5">
+            Category
+            {categoryIds.length > 0 && (
+              <span className="flex size-5 items-center justify-center rounded-full bg-primary text-[10px] font-semibold text-primary-foreground">
+                {categoryIds.length}
+              </span>
+            )}
+            <ChevronDown className="size-3.5 text-muted-foreground" />
+          </Button>
+        </PopoverTrigger>
+        <PopoverContent className="w-56 p-2" align="start">
+          <div className="max-h-64 overflow-y-auto">
+            <label className="flex cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-sm hover:bg-accent">
+              <Checkbox
+                checked={categoryIds.includes('__uncategorized__')}
+                onCheckedChange={() => handleCategoryToggle('__uncategorized__')}
+              />
+              <HelpCircle className="size-3.5 shrink-0 text-muted-foreground" />
+              <span className="truncate">Uncategorized</span>
+            </label>
+            {categories.map((cat) => {
+              const Icon = resolveIcon(cat.icon)
+              return (
+                <label
+                  key={cat.id}
+                  className="flex cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-sm hover:bg-accent"
+                >
+                  <Checkbox
+                    checked={categoryIds.includes(cat.id)}
+                    onCheckedChange={() => handleCategoryToggle(cat.id)}
+                  />
+                  <Icon className="size-3.5 shrink-0" style={{ color: cat.color }} />
+                  <span className="truncate">{cat.name}</span>
+                </label>
+              )
+            })}
+          </div>
+        </PopoverContent>
+      </Popover>
 
       {/* Date range */}
       <div className="flex items-center gap-1.5">

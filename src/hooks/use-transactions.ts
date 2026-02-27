@@ -36,7 +36,13 @@ export function useTransactions() {
         }
 
         if (categoryIds.length > 0) {
-          if (!txn.categoryId || !categoryIds.includes(txn.categoryId)) return false
+          const includeUncategorized = categoryIds.includes('__uncategorized__')
+          const isUncategorized = !txn.categoryId
+          if (isUncategorized) {
+            if (!includeUncategorized) return false
+          } else {
+            if (!categoryIds.includes(txn.categoryId)) return false
+          }
         }
 
         if (types.length > 0) {

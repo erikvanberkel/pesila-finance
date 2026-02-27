@@ -183,12 +183,14 @@ export function getTransactionColumns(options: {
     {
       id: 'actions',
       cell: ({ row }) => (
-        <TransactionRowActions
-          transaction={row.original}
-          onEdit={onEdit}
-          onDelete={onDelete}
-          onViewDetail={onViewDetail}
-        />
+        <div onClick={(e) => e.stopPropagation()}>
+          <TransactionRowActions
+            transaction={row.original}
+            onEdit={onEdit}
+            onDelete={onDelete}
+            onViewDetail={onViewDetail}
+          />
+        </div>
       ),
       size: 40,
     },

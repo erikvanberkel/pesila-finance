@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { MoreHorizontal, Pencil, Plus, Trash2, FlaskConical, ArrowUpDown } from 'lucide-react'
+import { MoreHorizontal, Pencil, Plus, Trash2, FlaskConical, ArrowUpDown, Copy } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -32,7 +32,7 @@ import {
 } from '@/components/ui/alert-dialog'
 import { useRules } from '@/hooks/use-rules'
 import { useCategories } from '@/hooks/use-categories'
-import { updateRule, deleteRule } from '@/services/rule-service'
+import { createRule, updateRule, deleteRule } from '@/services/rule-service'
 import { RuleForm } from '@/components/rules/rule-form'
 import { RuleTester } from '@/components/rules/rule-tester'
 import { RulePriorityManager } from '@/components/rules/rule-priority-manager'
@@ -83,6 +83,24 @@ export function RuleList() {
   const handleTest = (rule: CategorizationRule) => {
     setTestingRule(rule)
     setTesterOpen(true)
+  }
+
+  const handleCopy = async (rule: CategorizationRule) => {
+    try {
+      await createRule({
+        name: `${rule.name} (copy)`,
+        field: rule.field,
+        matchType: rule.matchType,
+        pattern: rule.pattern,
+        categoryId: rule.categoryId,
+        amountMin: rule.amountMin,
+        amountMax: rule.amountMax,
+        isEnabled: rule.isEnabled,
+      })
+      toast.success('Rule copied')
+    } catch {
+      toast.error('Failed to copy rule')
+    }
   }
 
   const handleDeleteConfirm = (rule: CategorizationRule) => {
@@ -266,6 +284,10 @@ export function RuleList() {
                             <DropdownMenuItem onClick={() => handleEdit(rule)}>
                               <Pencil />
                               Edit
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => handleCopy(rule)}>
+                              <Copy />
+                              Copy
                             </DropdownMenuItem>
                             <DropdownMenuItem onClick={() => handleTest(rule)}>
                               <FlaskConical />
