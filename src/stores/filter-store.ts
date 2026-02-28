@@ -64,6 +64,15 @@ export const useFilterStore = create<FilterState>()(
         sortField: state.sortField,
         sortDirection: state.sortDirection,
       }),
+      merge: (persisted, current) => {
+        const p = persisted as Partial<FilterState> | undefined
+        return {
+          ...current,
+          ...p,
+          dateFrom: p?.dateFrom ? new Date(p.dateFrom) : null,
+          dateTo: p?.dateTo ? new Date(p.dateTo) : null,
+        }
+      },
     }
   )
 )
