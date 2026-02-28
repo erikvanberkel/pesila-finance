@@ -10,7 +10,7 @@ import { NotFoundPage } from '@/pages/not-found-page'
 
 export default function App() {
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={import.meta.env.BASE_URL}>
       <Routes>
         <Route element={<AppLayout />}>
           <Route index element={<DashboardPage />} />
